@@ -4,8 +4,10 @@
 
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h4 class="mb-0">{{ __('messages.my_products') }}</h4>
-    <a href="{{ route('seller.products.create') }}" class="btn btn-sm btn-success">+ {{ __('messages.add_product') }}</a>
+    <h4 class="fw-bold mb-0">{{ __('messages.my_products') }}</h4>
+    <a href="{{ route('seller.products.create') }}" class="btn btn-sm btn-success rounded-pill px-3 fw-semibold">
+        <i class="bi bi-plus-lg me-1"></i>{{ __('messages.add_product') }}
+    </a>
 </div>
 
 <div class="card shadow-sm">
@@ -25,12 +27,17 @@
                 @forelse($products as $product)
                     <tr>
                         <td>
-                            <div class="fw-semibold">{{ $product->title }}</div>
-                            <div class="small text-muted">{{ $product->brand }} · {{ $product->size }}</div>
+                            <div class="d-flex align-items-center gap-2">
+                                <img src="{{ $product->imageUrl() }}" alt="{{ $product->title }}" style="width: 48px; height: 48px; object-fit: cover;" class="rounded border flex-shrink-0">
+                                <div>
+                                    <div class="fw-semibold">{{ $product->title }}</div>
+                                    <div class="small text-muted">{{ $product->brand }} · {{ $product->size }}</div>
+                                </div>
+                            </div>
                         </td>
                         <td>{{ $product->category->localized_name }}</td>
                         <td><span class="badge {{ $product->gradeBadgeClass() }}">{{ __('messages.grade_short_' . $product->condition_grade) }}</span></td>
-                        <td>{{ $product->formattedPrice() }}</td>
+                        <td class="fw-semibold text-success">{{ $product->formattedPrice() }}</td>
                         <td>
                             <span class="badge {{ $product->statusBadgeClass() }}">{{ __('messages.status_' . $product->status) }}</span>
                             @if($product->curation_note)
@@ -39,11 +46,11 @@
                         </td>
                         <td class="text-end">
                             @if(! in_array($product->status, ['reserved', 'sold']))
-                                <a href="{{ route('seller.products.edit', $product) }}" class="btn btn-sm btn-outline-warning">{{ __('messages.edit') }}</a>
+                                <a href="{{ route('seller.products.edit', $product) }}" class="btn btn-sm btn-outline-warning rounded-pill">{{ __('messages.edit') }}</a>
                                 <form action="{{ route('seller.products.destroy', $product) }}" method="POST" class="d-inline" onsubmit="return confirm('{{ __('messages.confirm_delete') }}')">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">{{ __('messages.delete') }}</button>
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">{{ __('messages.delete') }}</button>
                                 </form>
                             @else
                                 <span class="text-muted small">—</span>

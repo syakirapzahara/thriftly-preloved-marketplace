@@ -5,9 +5,11 @@ use App\Http\Controllers\Admin\CurationController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Buyer\AddressController;
 use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\ChatController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\OfferController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\Seller\ProductController as SellerProductController;
 use Illuminate\Support\Facades\Route;
@@ -23,8 +25,9 @@ Route::get('/language/{locale}', function (string $locale) {
     return redirect()->back();
 })->name('lang.switch');
 
-// Public Catalog
-Route::get('/', [CatalogController::class, 'index'])->name('home');
+// Public Landing Page & Catalog
+Route::get('/', [CatalogController::class, 'landing'])->name('home');
+Route::get('/catalog', [CatalogController::class, 'index'])->name('catalog.index');
 Route::get('/products/{product}', [CatalogController::class, 'show'])->name('products.show');
 
 // Guest Auth Routes
@@ -35,8 +38,12 @@ Route::middleware('guest')->group(function () {
     Route::post('/register', [AuthController::class, 'register'])->name('register.post');
 });
 
-// Logout
-Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+// Logout & Profile
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+});
 
 // Admin Routes (Middleware: auth + role:admin)
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
@@ -50,10 +57,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('/curation/{product}/approve', [CurationController::class, 'approve'])->name('curation.approve');
     Route::post('/curation/{product}/reject', [CurationController::class, 'reject'])->name('curation.reject');
 
-    // Payment Verification
-    Route::get('/payments', [OrderController::class, 'adminIndex'])->name('payments.index');
-    Route::post('/payments/{order}/verify', [OrderController::class, 'verifyPayment'])->name('payments.verify');
-    Route::post('/payments/{order}/reject', [OrderController::class, 'rejectPayment'])->name('payments.reject');
+    // Transaction Monitoring (Read-Only — P2P platform does not hold funds)
+    Route::get('/orders', [OrderController::class, 'adminIndex'])->name('orders.index');
 
     // Review Moderation
     Route::get('/reviews', [ReviewController::class, 'adminIndex'])->name('reviews.index');
@@ -64,6 +69,11 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 Route::middleware(['auth', 'role:member'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'member'])->name('member.dashboard');
 
+    // In-App Chat (Ask Seller / Coordinate Deal)
+    Route::get('/messages', [ChatController::class, 'index'])->name('chat.index');
+    Route::get('/messages/{product}/{user}', [ChatController::class, 'show'])->name('chat.show');
+    Route::post('/messages/{product}/{user}', [ChatController::class, 'store'])->name('chat.store');
+
     // Selling Area
     Route::prefix('sell')->name('seller.')->group(function () {
         // CRUD 2: Products
@@ -73,10 +83,12 @@ Route::middleware(['auth', 'role:member'])->group(function () {
         Route::get('/offers', [OfferController::class, 'sellerIndex'])->name('offers.index');
         Route::post('/offers/{offer}/accept', [OfferController::class, 'accept'])->name('offers.accept');
         Route::post('/offers/{offer}/reject', [OfferController::class, 'reject'])->name('offers.reject');
+        Route::post('/offers/{offer}/revoke', [OfferController::class, 'revoke'])->name('offers.revoke');
 
-        // Incoming Orders & Shipping Tracking
+        // Incoming Orders (Direct Deal Confirmation & Cancel)
         Route::get('/orders', [OrderController::class, 'sellerIndex'])->name('orders.index');
-        Route::post('/orders/{order}/tracking', [OrderController::class, 'updateTracking'])->name('orders.tracking');
+        Route::post('/orders/{order}/confirm', [OrderController::class, 'sellerConfirm'])->name('orders.confirm');
+        Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
     });
 
     // Buying Area
@@ -91,12 +103,11 @@ Route::middleware(['auth', 'role:member'])->group(function () {
         Route::put('/offers/{offer}', [OfferController::class, 'update'])->name('offers.update');
         Route::delete('/offers/{offer}', [OfferController::class, 'destroy'])->name('offers.destroy');
 
-        // Transaction: Checkout & Orders
+        // Transaction: Direct Deal Checkout & Orders
         Route::get('/checkout/{product}', [OrderController::class, 'checkout'])->name('checkout.show');
         Route::post('/checkout/{product}', [OrderController::class, 'store'])->name('checkout.store');
         Route::get('/orders', [OrderController::class, 'buyerIndex'])->name('orders.index');
         Route::get('/orders/{order}', [OrderController::class, 'buyerShow'])->name('orders.show');
-        Route::post('/orders/{order}/payment', [OrderController::class, 'uploadPayment'])->name('orders.upload-payment');
         Route::post('/orders/{order}/confirm', [OrderController::class, 'confirmReceived'])->name('orders.confirm-received');
         Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
 

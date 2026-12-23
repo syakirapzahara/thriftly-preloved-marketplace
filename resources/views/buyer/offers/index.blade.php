@@ -3,7 +3,7 @@
 @section('title', __('messages.my_offers'))
 
 @section('content')
-<h4 class="mb-3">{{ __('messages.my_offers') }}</h4>
+<h4 class="fw-bold mb-3">{{ __('messages.my_offers') }}</h4>
 
 <div class="card shadow-sm">
     <div class="table-responsive">
@@ -32,19 +32,24 @@
                         <td class="fw-bold text-success">{{ $offer->formattedPrice() }}</td>
                         <td><span class="badge {{ $offer->statusBadgeClass() }}">{{ __('messages.offer_status_' . $offer->status) }}</span></td>
                         <td class="text-end">
-                            @if($offer->status === 'pending')
-                                <a href="{{ route('buyer.offers.edit', $offer) }}" class="btn btn-sm btn-outline-warning">{{ __('messages.edit') }}</a>
+                            @if($offer->status === 'pending' && $offer->product->status === 'approved')
+                                <a href="{{ route('buyer.offers.edit', $offer) }}" class="btn btn-sm btn-outline-warning rounded-pill">{{ __('messages.edit') }}</a>
                                 <form action="{{ route('buyer.offers.destroy', $offer) }}" method="POST" class="d-inline" onsubmit="return confirm('{{ __('messages.confirm_delete') }}')">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">{{ __('messages.cancel_offer') }}</button>
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">{{ __('messages.cancel_offer') }}</button>
                                 </form>
                             @elseif($offer->status === 'accepted' && ! $offer->order && $offer->product->status === 'approved')
-                                <a href="{{ route('buyer.checkout.show', ['product' => $offer->product_id, 'offer_id' => $offer->id]) }}" class="btn btn-sm btn-success">
-                                    {{ __('messages.checkout_offer') }}
+                                <a href="{{ route('buyer.checkout.show', ['product' => $offer->product_id, 'offer_id' => $offer->id]) }}" class="btn btn-sm btn-success rounded-pill">
+                                    <i class="bi bi-bag-check me-1"></i>{{ __('messages.checkout_offer') }}
                                 </a>
+                                <form action="{{ route('buyer.offers.destroy', $offer) }}" method="POST" class="d-inline" onsubmit="return confirm('{{ __('messages.confirm_delete') }}')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">{{ __('messages.cancel_offer') }}</button>
+                                </form>
                             @elseif($offer->order)
-                                <a href="{{ route('buyer.orders.show', $offer->order) }}" class="btn btn-sm btn-outline-primary">
+                                <a href="{{ route('buyer.orders.show', $offer->order) }}" class="btn btn-sm btn-outline-primary rounded-pill">
                                     {{ __('messages.order_detail') }}
                                 </a>
                             @else

@@ -100,10 +100,18 @@ class AddressController extends Controller
         $this->authorizeOwner($request, $address);
 
         if ($address->orders()->exists()) {
-            return back()->with('error', __('messages.unauthorized_action'));
+            return back()->with('error', __('messages.address_in_use'));
         }
 
+        $wasDefault = $address->is_default;
         $address->delete();
+
+        if ($wasDefault) {
+            $next = $request->user()->addresses()->latest()->first();
+            if ($next) {
+                $next->update(['is_default' => true]);
+            }
+        }
 
         return redirect()->route('buyer.addresses.index')
             ->with('success', __('messages.address_deleted'));

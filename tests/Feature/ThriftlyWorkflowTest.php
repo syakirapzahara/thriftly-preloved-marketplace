@@ -10,7 +10,6 @@ use App\Models\Product;
 use App\Models\Review;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -25,11 +24,19 @@ class ThriftlyWorkflowTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSee('Thriftly')
+            ->assertSee('Preloved Pilihan, Kondisi Transparan.');
+
+        $this->get('/catalog')
+            ->assertOk()
             ->assertSee('Temukan Barang Preloved');
 
         $this->get('/language/en')->assertRedirect();
 
         $this->get('/')
+            ->assertOk()
+            ->assertSee('Curated Preloved, Transparent Condition.');
+
+        $this->get('/catalog')
             ->assertOk()
             ->assertSee('Discover Quality Curated Preloved Items');
 
@@ -46,15 +53,14 @@ class ThriftlyWorkflowTest extends TestCase
         $this->get('/admin/dashboard')->assertRedirect('/login');
         $this->get('/dashboard')->assertRedirect('/login');
 
-        // Member cannot access admin area, can access both sell & buy areas
         $this->actingAs($member)->get('/admin/dashboard')->assertForbidden();
         $this->actingAs($member)->get('/dashboard')->assertOk();
         $this->actingAs($member)->get('/sell/products')->assertOk();
         $this->actingAs($member)->get('/buy/orders')->assertOk();
 
-        // Admin cannot access member area, can access admin area
         $this->actingAs($admin)->get('/dashboard')->assertForbidden();
         $this->actingAs($admin)->get('/admin/dashboard')->assertOk();
+        $this->actingAs($admin)->get('/admin/orders')->assertOk();
     }
 
     public function test_member_cannot_buy_or_offer_own_product(): void
@@ -66,7 +72,7 @@ class ThriftlyWorkflowTest extends TestCase
 
         $this->actingAs($nadia)
             ->post("/buy/products/{$ownProduct->id}/offers", [
-                'offered_price' => 100000,
+                'offered_price' => 250000,
             ])
             ->assertSessionHas('error');
 
@@ -76,7 +82,138 @@ class ThriftlyWorkflowTest extends TestCase
             ->assertSessionHas('error');
     }
 
-    public function test_full_dual_role_crud_and_escrow_order_lifecycle(): void
+    public function test_grade_c_requires_defect_notes_and_edit_triggers_recuration(): void
+    {
+        $this->seed();
+
+        $nadia = User::where('email', 'nadia@thriftly.test')->firstOrFail();
+        $category = Category::firstOrFail();
+
+        $this->actingAs($nadia)
+            ->post('/sell/products', [
+                'category_id' => $category->id,
+                'title' => 'Tas Bekas Grade C',
+                'brand' => 'Herschel',
+                'size' => 'M',
+                'condition_grade' => 'C',
+                'defect_notes' => '',
+                'description' => 'Tas bekas harian.',
+                'price' => 120000,
+            ])
+            ->assertSessionHasErrors('defect_notes');
+
+        $approved = Product::where('seller_id', $nadia->id)->where('status', 'approved')->firstOrFail();
+
+        $this->actingAs($nadia)
+            ->put("/sell/products/{$approved->id}", [
+                'category_id' => $approved->category_id,
+                'title' => $approved->title . ' (Updated)',
+                'brand' => $approved->brand,
+                'size' => $approved->size,
+                'condition_grade' => $approved->condition_grade,
+                'defect_notes' => $approved->defect_notes,
+                'description' => $approved->description,
+                'price' => $approved->price,
+            ])
+            ->assertRedirect('/sell/products');
+
+        $this->assertEquals('pending', $approved->fresh()->status);
+    }
+
+    public function test_anti_lowball_offer_and_seller_can_revoke_accepted_deal(): void
+    {
+        $this->seed();
+
+        $nadia = User::where('email', 'nadia@thriftly.test')->firstOrFail();
+        $budi = User::where('email', 'budi@thriftly.test')->firstOrFail();
+        $product = Product::where('seller_id', $nadia->id)
+            ->where('status', 'approved')
+            ->whereDoesntHave('offers', fn ($q) => $q->where('buyer_id', $budi->id))
+            ->firstOrFail();
+
+        $lowball = (int) floor($product->price * 0.4);
+        $this->actingAs($budi)
+            ->post("/buy/products/{$product->id}/offers", [
+                'offered_price' => $lowball,
+            ])
+            ->assertSessionHasErrors('offered_price');
+
+        $validOfferPrice = (int) round($product->price * 0.8);
+        $this->actingAs($budi)
+            ->post("/buy/products/{$product->id}/offers", [
+                'offered_price' => $validOfferPrice,
+            ])
+            ->assertRedirect('/buy/offers');
+
+        $offer = Offer::where('product_id', $product->id)->where('buyer_id', $budi->id)->firstOrFail();
+
+        $this->actingAs($nadia)->post("/sell/offers/{$offer->id}/accept")->assertRedirect();
+        $this->assertEquals('accepted', $offer->fresh()->status);
+
+        $this->actingAs($nadia)->post("/sell/offers/{$offer->id}/revoke")->assertRedirect();
+        $this->assertEquals('cancelled', $offer->fresh()->status);
+    }
+
+    public function test_username_registration_and_in_app_chat_workflow(): void
+    {
+        $this->seed();
+
+        // Username with spaces must fail alpha_dash validation
+        $this->post('/register', [
+            'name' => 'nama pakai spasi',
+            'email' => 'newuser@thriftly.test',
+            'phone' => '081299999999',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ])->assertSessionHasErrors('name');
+
+        // Valid Shopee-style username succeeds
+        $this->post('/register', [
+            'name' => 'Syakira_Thrift',
+            'email' => 'syakira@thriftly.test',
+            'phone' => '081299999999',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ])->assertRedirect('/dashboard');
+
+        $newUser = User::where('email', 'syakira@thriftly.test')->firstOrFail();
+        $this->assertEquals('syakira_thrift', $newUser->name);
+
+        // In-App Chat: ask seller about product, unread count increments, seller reads & replies
+        $nadia = User::where('email', 'nadia@thriftly.test')->firstOrFail();
+        $product = Product::where('seller_id', $nadia->id)->where('status', 'approved')->firstOrFail();
+
+        $this->actingAs($newUser)
+            ->post("/messages/{$product->id}/{$nadia->id}", [
+                'body' => 'Kak, apakah jaketnya masih tersedia?',
+            ])
+            ->assertRedirect("/messages/{$product->id}/{$nadia->id}");
+
+        $this->assertGreaterThanOrEqual(1, $nadia->unreadMessagesCount());
+
+        // Seller opens chat -> marks messages read & sees message
+        $this->actingAs($nadia)
+            ->get("/messages/{$product->id}/{$newUser->id}")
+            ->assertOk()
+            ->assertSee('Kak, apakah jaketnya masih tersedia?');
+
+        // Cannot chat with self
+        $this->actingAs($nadia)
+            ->get("/messages/{$product->id}/{$nadia->id}")
+            ->assertForbidden();
+
+        // Profile update (bio & phone)
+        $this->actingAs($newUser)
+            ->put('/profile', [
+                'phone' => '081288887777',
+                'bio' => 'Koleksi preloved terawat',
+            ])
+            ->assertRedirect('/dashboard');
+
+        $this->assertEquals('Koleksi preloved terawat', $newUser->fresh()->bio);
+    }
+
+    public function test_full_dual_role_crud_and_direct_deal_order_lifecycle(): void
     {
         Storage::fake('public');
         $this->seed();
@@ -148,33 +285,38 @@ class ThriftlyWorkflowTest extends TestCase
         ])->assertRedirect('/buy/offers');
 
         $this->actingAs($nadia)->post("/sell/offers/{$offer->id}/accept")->assertRedirect();
-        $offer->refresh();
-        $this->assertEquals('accepted', $offer->status);
+        $this->assertEquals('accepted', $offer->fresh()->status);
 
-        // 5. Transaction: Checkout with Accepted Offer -> Escrow -> Delivery -> Completed
+        // 5. Transaction: Direct Deal Checkout (COD) auto-applies accepted offer!
         $this->actingAs($budi)->post("/buy/checkout/{$product->id}", [
             'address_id' => $address->id,
-            'offer_id' => $offer->id,
+            'handover_method' => 'cod',
+            'buyer_note' => 'COD depan kampus jam 4 sore',
         ])->assertRedirect();
 
         $order = Order::where('product_id', $product->id)->firstOrFail();
         $this->assertEquals(210000, $order->final_price);
-        $this->assertEquals('pending_payment', $order->status);
+        $this->assertEquals('cod', $order->handover_method);
+        $this->assertEquals('pending', $order->status);
         $this->assertEquals('reserved', $product->fresh()->status);
 
-        $this->actingAs($budi)->post("/buy/orders/{$order->id}/payment", [
-            'payment_proof' => UploadedFile::fake()->create('proof.jpg', 100, 'image/jpeg'),
+        // Admin cannot curate reserved product, can monitor orders read-only
+        $this->actingAs($admin)->post("/admin/curation/{$product->id}/reject", [
+            'curation_note' => 'Should not override reserved',
+        ])->assertSessionHas('error');
+        $this->assertEquals('reserved', $product->fresh()->status);
+
+        $this->actingAs($admin)->get('/admin/orders')
+            ->assertOk()
+            ->assertSee($order->order_code);
+
+        // Seller confirms & adds coordination note -> in_progress
+        $this->actingAs($nadia)->post("/sell/orders/{$order->id}/confirm", [
+            'seller_note' => 'Oke siap ketemu di gerbang utama jam 16.00',
         ])->assertRedirect();
-        $this->assertEquals('waiting_verification', $order->fresh()->status);
+        $this->assertEquals('in_progress', $order->fresh()->status);
 
-        $this->actingAs($admin)->post("/admin/payments/{$order->id}/verify")->assertRedirect();
-        $this->assertEquals('paid', $order->fresh()->status);
-
-        $this->actingAs($nadia)->post("/sell/orders/{$order->id}/tracking", [
-            'tracking_number' => 'JNE123456789',
-        ])->assertRedirect();
-        $this->assertEquals('shipped', $order->fresh()->status);
-
+        // Buyer confirms received -> completed & product sold
         $this->actingAs($budi)->post("/buy/orders/{$order->id}/confirm")->assertRedirect();
         $this->assertEquals('completed', $order->fresh()->status);
         $this->assertEquals('sold', $product->fresh()->status);
@@ -182,16 +324,16 @@ class ThriftlyWorkflowTest extends TestCase
         // 6. Member (Budi) CRUD Review
         $this->actingAs($budi)->post("/buy/orders/{$order->id}/review", [
             'rating' => 5,
-            'comment' => 'Barang sesuai deskripsi, mantap!',
+            'comment' => 'Barang sesuai deskripsi, COD lancar!',
         ])->assertRedirect('/buy/reviews');
 
         $review = Review::where('order_id', $order->id)->firstOrFail();
 
         $this->actingAs($budi)->put("/buy/reviews/{$review->id}", [
             'rating' => 5,
-            'comment' => 'Pengiriman cepat dan aman!',
+            'comment' => 'Penjual ramah dan terpercaya!',
         ])->assertRedirect('/buy/reviews');
 
-        $this->assertEquals('Pengiriman cepat dan aman!', $review->fresh()->comment);
+        $this->assertEquals('Penjual ramah dan terpercaya!', $review->fresh()->comment);
     }
 }

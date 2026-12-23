@@ -3,14 +3,37 @@
 @section('title', __('messages.catalog'))
 
 @section('content')
-<div class="bg-white border rounded p-4 mb-4">
-    <h3 class="fw-bold mb-1">{{ __('messages.hero_title') }}</h3>
-    <p class="text-muted mb-3">{{ __('messages.hero_subtitle') }}</p>
+<div class="hero-banner p-4 p-md-5 mb-4 shadow-sm">
+    <div class="row align-items-center g-3">
+        <div class="col-lg-8">
+            <span class="badge bg-white text-success rounded-pill px-3 py-2 mb-2 fw-semibold">
+                <i class="bi bi-patch-check-fill me-1"></i>{{ __('messages.curated_verified') }} · Grade A / B / C
+            </span>
+            <h2 class="fw-bold mb-2">{{ __('messages.hero_title') }}</h2>
+            <p class="mb-0 opacity-75">{{ __('messages.hero_subtitle') }}</p>
+        </div>
+        <div class="col-lg-4 text-lg-end">
+            @auth
+                @if(auth()->user()->isMember())
+                    <a href="{{ route('seller.products.create') }}" class="btn btn-light text-success fw-bold rounded-pill px-4 py-2 shadow-sm">
+                        <i class="bi bi-plus-circle-fill me-1"></i>{{ __('messages.sell_item') }}
+                    </a>
+                @endif
+            @else
+                <a href="{{ route('register') }}" class="btn btn-light text-success fw-bold rounded-pill px-4 py-2 shadow-sm">
+                    <i class="bi bi-person-plus-fill me-1"></i>{{ __('messages.register') }}
+                </a>
+            @endauth
+        </div>
+    </div>
 
-    <form action="{{ route('home') }}" method="GET" class="row g-2">
+    <form action="{{ route('catalog.index') }}" method="GET" class="row g-2 mt-4">
         <div class="col-md-5">
-            <input type="text" name="search" value="{{ request('search') }}" class="form-control"
-                   placeholder="{{ __('messages.search_placeholder') }}">
+            <div class="input-group">
+                <span class="input-group-text bg-white border-0 text-muted"><i class="bi bi-search"></i></span>
+                <input type="text" name="search" value="{{ request('search') }}" class="form-control"
+                       placeholder="{{ __('messages.search_placeholder') }}">
+            </div>
         </div>
         <div class="col-6 col-md-3">
             <select name="category" class="form-select">
@@ -31,35 +54,62 @@
             </select>
         </div>
         <div class="col-md-2 d-flex gap-1">
-            <button type="submit" class="btn btn-success w-100">{{ __('messages.filter') }}</button>
+            <button type="submit" class="btn btn-warning fw-semibold w-100">
+                <i class="bi bi-funnel-fill me-1"></i>{{ __('messages.filter') }}
+            </button>
             @if(request()->hasAny(['search', 'category', 'grade']))
-                <a href="{{ route('home') }}" class="btn btn-outline-secondary">{{ __('messages.reset') }}</a>
+                <a href="{{ route('catalog.index') }}" class="btn btn-outline-light" title="{{ __('messages.reset') }}">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                </a>
             @endif
         </div>
     </form>
 </div>
 
+{{-- Quick Category Filter Pills --}}
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <a href="{{ route('catalog.index', array_filter(['search' => request('search'), 'grade' => request('grade')])) }}"
+       class="btn btn-sm rounded-pill px-3 category-pill {{ ! request('category') ? 'active' : '' }}">
+        {{ __('messages.all_categories') }}
+    </a>
+    @foreach($categories as $category)
+        <a href="{{ route('catalog.index', array_filter(['category' => $category->id, 'search' => request('search'), 'grade' => request('grade')])) }}"
+           class="btn btn-sm rounded-pill px-3 category-pill {{ request('category') == $category->id ? 'active' : '' }}">
+            {{ $category->localized_name }}
+        </a>
+    @endforeach
+</div>
+
 <div class="row g-3">
     @forelse($products as $product)
         <div class="col-6 col-md-4 col-lg-3">
-            <div class="card product-card h-100">
-                <div class="product-img-wrap">
-                    @if($product->imageUrl())
-                        <img src="{{ $product->imageUrl() }}" alt="{{ $product->title }}">
-                    @else
-                        <div class="img-placeholder">{{ $product->brand }}</div>
-                    @endif
-                </div>
-                <div class="card-body d-flex flex-column">
-                    <div class="d-flex justify-content-between align-items-center mb-1">
-                        <span class="badge {{ $product->gradeBadgeClass() }}">{{ __('messages.grade_short_' . $product->condition_grade) }}</span>
-                        <small class="text-muted">{{ $product->size }}</small>
+            <div class="card product-card shadow-sm h-100">
+                <a href="{{ route('products.show', $product) }}" class="text-decoration-none">
+                    <div class="product-img-wrap">
+                        <img src="{{ $product->imageUrl() }}" alt="{{ $product->title }}" loading="lazy">
+                        <span class="badge {{ $product->gradeBadgeClass() }} position-absolute top-0 start-0 m-2 shadow-sm">
+                            {{ __('messages.grade_short_' . $product->condition_grade) }}
+                        </span>
+                        <span class="badge badge-overlay-dark position-absolute bottom-0 end-0 m-2">
+                            {{ $product->size }}
+                        </span>
                     </div>
-                    <h6 class="card-title mb-1 text-truncate" title="{{ $product->title }}">{{ $product->title }}</h6>
-                    <div class="small text-muted mb-2">{{ $product->brand }} · {{ $product->category->localized_name }}</div>
-                    <div class="mt-auto">
-                        <div class="fw-bold text-success mb-2">{{ $product->formattedPrice() }}</div>
-                        <a href="{{ route('products.show', $product) }}" class="btn btn-sm btn-outline-success w-100">
+                </a>
+
+                <div class="card-body d-flex flex-column p-3">
+                    <div class="small text-muted mb-1">{{ $product->brand }} &middot; {{ $product->category->localized_name }}</div>
+                    <a href="{{ route('products.show', $product) }}" class="text-decoration-none text-dark">
+                        <h6 class="card-title fw-bold mb-2 text-truncate" title="{{ $product->title }}">{{ $product->title }}</h6>
+                    </a>
+
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <img src="{{ $product->seller->avatarUrl() }}" alt="{{ $product->seller->name }}" class="avatar-img">
+                        <small class="text-muted text-truncate">{{ '@' . $product->seller->name }}</small>
+                    </div>
+
+                    <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top">
+                        <div class="fw-bold text-success">{{ $product->formattedPrice() }}</div>
+                        <a href="{{ route('products.show', $product) }}" class="btn btn-sm btn-outline-success rounded-pill px-3">
                             {{ __('messages.view_detail') }}
                         </a>
                     </div>
@@ -68,7 +118,15 @@
         </div>
     @empty
         <div class="col-12">
-            <div class="alert alert-light border text-center text-muted py-4">{{ __('messages.no_products') }}</div>
+            <div class="card shadow-sm text-center py-5">
+                <div class="card-body">
+                    <i class="bi bi-bag-x fs-1 text-muted d-block mb-2"></i>
+                    <p class="text-muted mb-3">{{ __('messages.no_products') }}</p>
+                    @if(request()->hasAny(['search', 'category', 'grade']))
+                        <a href="{{ route('catalog.index') }}" class="btn btn-sm btn-success rounded-pill px-4">{{ __('messages.reset') }}</a>
+                    @endif
+                </div>
+            </div>
         </div>
     @endforelse
 </div>

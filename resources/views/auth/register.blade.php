@@ -14,11 +14,16 @@
                     @csrf
 
                     <div class="mb-3">
-                        <label for="name" class="form-label">{{ __('messages.full_name') }}</label>
-                        <input type="text" name="name" id="name" value="{{ old('name') }}"
-                               class="form-control @error('name') is-invalid @enderror" required>
+                        <label for="name" class="form-label fw-semibold">{{ __('messages.full_name') }}</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light">@</span>
+                            <input type="text" name="name" id="name" value="{{ old('name') }}"
+                                   placeholder="syakira_thrift"
+                                   class="form-control @error('name') is-invalid @enderror" required>
+                        </div>
+                        <div class="form-text">{{ __('messages.username_hint') }}</div>
                         @error('name')
-                            <div class="invalid-feedback">{{ $message }}</div>
+                            <div class="text-danger small mt-1">{{ $message }}</div>
                         @enderror
                     </div>
 

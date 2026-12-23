@@ -3,7 +3,12 @@
 @section('title', __('messages.incoming_orders'))
 
 @section('content')
-<h4 class="mb-3">{{ __('messages.incoming_orders') }}</h4>
+<h4 class="fw-bold mb-2">{{ __('messages.incoming_orders') }}</h4>
+
+<div class="alert alert-light border small mb-3">
+    <i class="bi bi-info-circle text-success me-1"></i>
+    <strong>{{ __('messages.platform_disclaimer_title') }}:</strong> {{ __('messages.platform_disclaimer_body') }}
+</div>
 
 <div class="card shadow-sm">
     <div class="table-responsive">
@@ -12,10 +17,10 @@
                 <tr>
                     <th>{{ __('messages.order_code') }}</th>
                     <th>{{ __('messages.product') }}</th>
-                    <th>{{ __('messages.buyer') }} &amp; {{ __('messages.shipping_address') }}</th>
+                    <th>{{ __('messages.buyer') }} &amp; {{ __('messages.handover_method') }}</th>
                     <th>{{ __('messages.total_payment') }}</th>
                     <th>{{ __('messages.status') }}</th>
-                    <th>{{ __('messages.tracking_number') }}</th>
+                    <th>{{ __('messages.action') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -24,24 +29,46 @@
                         <td><code>{{ $order->order_code }}</code></td>
                         <td class="fw-semibold">{{ $order->product->title }}</td>
                         <td class="small">
-                            <strong>{{ $order->buyer->name }}</strong><br>
+                            <strong>{{ $order->buyer->name }}</strong> ({{ $order->address->phone }})<br>
+                            <span class="badge bg-light text-dark border my-1">{{ __('messages.method_' . $order->handover_method) }}</span><br>
                             {{ $order->address->address_line }}, {{ $order->address->city }} {{ $order->address->postal_code }}
+                            @if($order->buyer_note)
+                                <div class="text-muted mt-1"><em>"{{ $order->buyer_note }}"</em></div>
+                            @endif
                         </td>
-                        <td class="fw-semibold">{{ $order->formattedPrice() }}</td>
-                        <td><span class="badge {{ $order->statusBadgeClass() }}">{{ __('messages.order_status_' . $order->status) }}</span></td>
-                        <td style="min-width: 220px;">
-                            @if($order->status === 'paid')
-                                <form action="{{ route('seller.orders.tracking', $order) }}" method="POST">
+                        <td class="fw-semibold text-success">{{ $order->formattedPrice() }}</td>
+                        <td>
+                            <span class="badge {{ $order->statusBadgeClass() }}">{{ __('messages.order_status_' . $order->status) }}</span>
+                            @if($order->seller_note)
+                                <div class="small text-muted mt-1">{{ $order->seller_note }}</div>
+                            @endif
+                        </td>
+                        <td style="min-width: 260px;">
+                            <a href="{{ route('chat.show', ['product' => $order->product_id, 'user' => $order->buyer_id]) }}" class="btn btn-sm btn-success rounded-pill mb-2 w-100">
+                                <i class="bi bi-chat-dots-fill me-1"></i>{{ __('messages.open_inapp_chat') }}
+                            </a>
+                            @php
+                                $waBuyer = $order->buyer->whatsappUrl("Halo @{$order->buyer->name}, terkait proposal Thriftly {$order->order_code} ({$order->product->title}).");
+                            @endphp
+                            @if($waBuyer)
+                                <a href="{{ $waBuyer }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-success rounded-pill mb-2 w-100">
+                                    <i class="bi bi-whatsapp me-1"></i>{{ __('messages.chat_buyer_wa') }}
+                                </a>
+                            @endif
+
+                            @if(in_array($order->status, ['pending', 'in_progress']))
+                                <form action="{{ route('seller.orders.confirm', $order) }}" method="POST" class="mb-2">
                                     @csrf
                                     <div class="input-group input-group-sm">
-                                        <input type="text" name="tracking_number" class="form-control" placeholder="JNE / J&T / SiCepat..." required>
-                                        <button type="submit" class="btn btn-success">{{ __('messages.save') }}</button>
+                                        <input type="text" name="seller_note" value="{{ $order->seller_note }}" class="form-control"
+                                               placeholder="{{ __('messages.seller_note_placeholder') }}">
+                                        <button type="submit" class="btn btn-success">{{ __('messages.confirm_process_order') }}</button>
                                     </div>
                                 </form>
-                            @elseif($order->tracking_number)
-                                <code>{{ $order->tracking_number }}</code>
-                            @else
-                                <span class="text-muted small">—</span>
+                                <form action="{{ route('seller.orders.cancel', $order) }}" method="POST" onsubmit="return confirm('{{ __('messages.confirm_delete') }}')">
+                                    @csrf
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill w-100">{{ __('messages.cancel_order') }}</button>
+                                </form>
                             @endif
                         </td>
                     </tr>

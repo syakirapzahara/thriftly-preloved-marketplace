@@ -3,7 +3,7 @@
 @section('title', __('messages.my_orders'))
 
 @section('content')
-<h4 class="mb-3">{{ __('messages.my_orders') }}</h4>
+<h4 class="fw-bold mb-3">{{ __('messages.my_orders') }}</h4>
 
 <div class="card shadow-sm">
     <div class="table-responsive">
@@ -25,10 +25,15 @@
                             <div class="fw-semibold">{{ $order->product->title }}</div>
                             <small class="text-muted">{{ $order->seller->name }}</small>
                         </td>
-                        <td class="fw-semibold">{{ $order->formattedPrice() }}</td>
+                        <td class="fw-semibold text-success">{{ $order->formattedPrice() }}</td>
                         <td><span class="badge {{ $order->statusBadgeClass() }}">{{ __('messages.order_status_' . $order->status) }}</span></td>
                         <td class="text-end">
-                            <a href="{{ route('buyer.orders.show', $order) }}" class="btn btn-sm btn-outline-success">{{ __('messages.view_detail') }}</a>
+                            @if($order->status === 'completed' && ! $order->review)
+                                <a href="{{ route('buyer.reviews.create', $order) }}" class="btn btn-sm btn-warning rounded-pill me-1">
+                                    <i class="bi bi-star-fill me-1"></i>{{ __('messages.write_review') }}
+                                </a>
+                            @endif
+                            <a href="{{ route('buyer.orders.show', $order) }}" class="btn btn-sm btn-outline-success rounded-pill">{{ __('messages.view_detail') }}</a>
                         </td>
                     </tr>
                 @empty

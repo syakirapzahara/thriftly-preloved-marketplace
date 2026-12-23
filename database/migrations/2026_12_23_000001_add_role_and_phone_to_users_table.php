@@ -9,6 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
+            $table->unique('name');
             $table->enum('role', ['admin', 'member'])->default('member')->after('password');
             $table->string('phone', 30)->nullable()->after('role');
         });
@@ -17,6 +18,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('users', function (Blueprint $table) {
+            $table->dropUnique(['name']);
             $table->dropColumn(['role', 'phone']);
         });
     }

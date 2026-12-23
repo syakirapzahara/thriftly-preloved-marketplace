@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>User Manual — Thriftly</title>
+<style>
+  @page {
+    size: A4;
+    margin: 14mm 15mm;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+    color: #1f2937;
+    font-size: 10pt;
+    line-height: 1.5;
+    margin: 0;
+  }
+  .cover {
+    border: 1px solid #d9e4dc;
+    border-top: 6px solid #157347;
+    border-radius: 10px;
+    padding: 22px 26px;
+    background: #f6faf7;
+    margin-bottom: 18px;
+  }
+  .cover-eyebrow {
+    font-size: 8.5pt;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #157347;
+    text-transform: uppercase;
+  }
+  .cover h1 {
+    margin: 4px 0 6px;
+    font-size: 22pt;
+    color: #111827;
+  }
+  .cover p {
+    margin: 0 0 12px;
+    color: #4b5563;
+  }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 8.2pt;
+    font-weight: 600;
+    background: #eaf4ee;
+    color: #146c43;
+    border: 1px solid #cde4d6;
+  }
+  .meta-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 20px;
+    border-top: 1px solid #d9e4dc;
+    padding-top: 10px;
+    font-size: 9pt;
+    color: #374151;
+  }
+  h2 {
+    font-size: 13pt;
+    color: #157347;
+    border-bottom: 1.5px solid #dce7df;
+    padding-bottom: 4px;
+    margin: 18px 0 8px;
+    page-break-after: avoid;
+  }
+  h3 {
+    font-size: 10.5pt;
+    color: #111827;
+    margin: 12px 0 5px;
+    page-break-after: avoid;
+  }
+  p { margin: 0 0 8px; }
+  ul, ol { margin: 4px 0 10px 18px; padding: 0; }
+  li { margin-bottom: 3px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0 12px;
+    font-size: 9pt;
+    page-break-inside: avoid;
+  }
+  th, td {
+    border: 1px solid #e5e7eb;
+    padding: 6px 8px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: #f3f6f4;
+    color: #111827;
+    font-weight: 700;
+  }
+  code {
+    background: #f3f4f6;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-family: Consolas, monospace;
+    font-size: 8.8pt;
+    color: #14532d;
+  }
+  pre {
+    background: #111827;
+    color: #f3f4f6;
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-family: Consolas, monospace;
+    font-size: 8.5pt;
+    line-height: 1.45;
+    margin: 6px 0 10px;
+    page-break-inside: avoid;
+    white-space: pre-wrap;
+  }
+  .note-box {
+    background: #f8faf9;
+    border-left: 3.5px solid #157347;
+    padding: 8px 12px;
+    border-radius: 0 6px 6px 0;
+    margin: 8px 0 12px;
+    font-size: 9.2pt;
+    page-break-inside: avoid;
+  }
+  .shot-card {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 8px;
+    margin-bottom: 12px;
+    background: #fff;
+    page-break-inside: avoid;
+  }
+  .shot-card img {
+    width: 100%;
+    height: auto;
+    border-radius: 5px;
+    border: 1px solid #eef0f2;
+    display: block;
+  }
+  .shot-caption {
+    font-size: 8.5pt;
+    color: #4b5563;
+    margin-top: 6px;
+  }
+  .shot-caption strong { color: #111827; }
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    page-break-inside: avoid;
+  }
+  .mobile-wrap {
+    display: grid;
+    grid-template-columns: 190px 1fr;
+    gap: 14px;
+    align-items: center;
+  }
+  .mobile-wrap img {
+    width: 100%;
+    border-radius: 8px;
+    border: 1px solid #d1d5db;
+  }
+  .page-break { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="cover-eyebrow">Dokumentasi &amp; User Manual Proyek Web Programming</div>
+  <h1>Thriftly</h1>
+  <p><strong>Curated Preloved &amp; Thrift Marketplace</strong> — Platform perantara jual-beli barang bekas terkurasi dengan transparansi Grade Kondisi (A/B/C), fitur Nego, Chat In-App, dan Proposal Pemesanan.</p>
+  <div class="pill-row">
+    <span class="pill">Laravel 12 MVC</span>
+    <span class="pill">MySQL (8 Tabel)</span>
+    <span class="pill">Bootstrap 5 Responsive</span>
+    <span class="pill">Dual-Role (Carousell Style)</span>
+    <span class="pill">Bilingual ID / EN</span>
+    <span class="pill">No Livewire / No Filament</span>
+  </div>
+  <div class="meta-grid">
+    <div><strong>Mata Kuliah:</strong> Web Programming</div>
+    <div><strong>Tahun:</strong> 2026</div>
+    <div><strong>Anggota Kelompok:</strong> <em>[Isi Nama &amp; NIM Anggota 1–5]</em></div>
+    <div><strong>Repository GitHub:</strong> <em>[Isi Link Repo GitHub]</em></div>
+  </div>
+</div>
+
+<h2>1. Deskripsi Aplikasi</h2>
+<p><strong>Thriftly</strong> adalah aplikasi web marketplace barang <em>preloved</em> dan <em>thrift</em> terkurasi yang membantu menyelesaikan masalah umum transaksi barang bekas di media sosial — yaitu kondisi/minus barang yang tidak transparan, tawar-menawar yang tidak terstruktur, serta belum adanya rekam jejak penjual.</p>
+<p>Aplikasi ini menggunakan model <strong>perantara P2P (dual-role ala Carousell)</strong>: satu akun <code>member</code> dapat menjual sekaligus membeli barang, sementara <code>admin</code> bertindak sebagai kurator kualitas listing dan moderator. Pembayaran serta serah terima barang (COD / transfer langsung) dilakukan langsung antar pengguna dengan disclaimer platform yang jelas.</p>
+
+<h2>2. Fitur-Fitur Utama &amp; Arsitektur Teknis</h2>
+
+<h3>2.1 Role &amp; Otorisasi Middleware</h3>
+<table>
+  <thead>
+    <tr><th>Role</th><th>Middleware</th><th>Hak Akses Utama</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Guest</strong></td>
+      <td>Publik / <code>guest</code></td>
+      <td>Menjelajah katalog produk lolos kurasi, cari &amp; filter (kategori/grade), melihat detail produk &amp; ulasan penjual, ganti bahasa (<code>ID/EN</code>), Login &amp; Register (username unik).</td>
+    </tr>
+    <tr>
+      <td><strong>Member</strong></td>
+      <td><code>auth</code>, <code>role:member</code></td>
+      <td><strong>Dual-role (Jual &amp; Beli):</strong> CRUD Produk, kelola Nego Masuk, konfirmasi Proposal Pesanan Masuk, CRUD Alamat, CRUD Nego, kirim Proposal Pemesanan, In-App Chat, CRUD Ulasan Penjual, dan Edit Profil (PFP &amp; Header Banner). Diblokir dari membeli/menawar barang sendiri serta area Admin (<code>403</code>).</td>
+    </tr>
+    <tr>
+      <td><strong>Admin</strong></td>
+      <td><code>auth</code>, <code>role:admin</code></td>
+      <td>CRUD Kategori bilingual (ID/EN), Kurasi Produk (Setujui/Tolak + catatan), Pantau Log Transaksi (read-only), dan Moderasi Ulasan.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>2.2 Lima Modul CRUD Utama &amp; Fitur Transaksi</h3>
+<table>
+  <thead>
+    <tr><th>No</th><th>Modul</th><th>Operasi &amp; Aturan Bisnis Kunci</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td><strong>CRUD Kategori</strong> (Admin)</td><td>Tambah, baca, ubah, hapus kategori dengan nama dua bahasa (<code>name_id</code> &amp; <code>name_en</code>). Kategori yang masih memiliki produk tidak dapat dihapus.</td></tr>
+    <tr><td>2</td><td><strong>CRUD Produk Preloved</strong> (Member)</td><td>Upload foto lokal atau URL Unsplash (live preview), Grade Kondisi A/B/C (<strong>Grade C wajib isi detail minus</strong>), harga minimal Rp 10.000. Produk baru masuk kurasi Admin; perubahan detail pada produk <code>approved</code> memicu kurasi ulang otomatis.</td></tr>
+    <tr><td>3</td><td><strong>CRUD Alamat</strong> (Member)</td><td>Kelola alamat serah terima/pengiriman &amp; alamat utama. Alamat yang terikat riwayat pesanan terlindungi dari penghapusan.</td></tr>
+    <tr><td>4</td><td><strong>CRUD Penawaran Nego</strong> (Member)</td><td>Modal nego dengan chip diskon cepat (<code>-10%/-15%/-20%</code>), aturan <strong>anti-lowball minimal 50%</strong> dari harga asli, ubah/batal nego, terima/tolak/cabut deal oleh penjual.</td></tr>
+    <tr><td>5</td><td><strong>CRUD Ulasan Penjual</strong> (Member &amp; Admin)</td><td>Pembeli memberi rating bintang (1–5) &amp; ulasan setelah transaksi selesai; tampil pada halaman produk lain milik penjual tersebut (karena barang preloved bersifat 1-of-1).</td></tr>
+    <tr><td>★</td><td><strong>Transaksi Proposal Pemesanan</strong></td><td>Pengajuan pemesanan tanpa pembayaran di aplikasi (pilihan <strong>COD</strong> atau <strong>Transfer Langsung</strong>), otomatis menerapkan harga deal bila nego diterima, mengunci stok atomik (<code>DB::transaction</code> + <code>lockForUpdate</code>), alur <code>pending → in_progress → completed</code> (atau <code>cancelled</code>).</td></tr>
+    <tr><td>★</td><td><strong>In-App Chat &amp; Lokalisasi ID/EN</strong></td><td>Chat langsung antar pembeli &amp; penjual per produk lengkap dengan badge belum dibaca di navbar, serta middleware <code>SetLocale</code> (terjemahan UI, kategori, dan pesan validasi).</td></tr>
+  </tbody>
+</table>
+
+<h3>2.3 Struktur Database MySQL (8 Tabel Inti)</h3>
+<p><code>users</code> (username unik, role, phone, bio, avatar, banner) · <code>categories</code> (bilingual) · <code>products</code> (grade, minus, status kurasi) · <code>addresses</code> · <code>offers</code> · <code>orders</code> (handover method, catatan, status) · <code>reviews</code> · <code>chat_messages</code>.</p>
+
+<div class="page-break"></div>
+
+<h2>3. Panduan Instalasi &amp; Akun Demo</h2>
+
+<h3>3.1 Prasyarat</h3>
+<p>PHP <code>^8.2</code> (beserta ekstensi <code>pdo_mysql</code>), Composer, MySQL (XAMPP / Laragon), dan browser modern.</p>
+
+<h3>3.2 Langkah Instalasi Lokal</h3>
+<ol>
+  <li>Clone repository dari GitHub lalu masuk ke folder proyek:
+    <pre>git clone &lt;URL_REPO_GITHUB&gt;
+cd "Laravel 12 Node (PROYEK)"</pre>
+  </li>
+  <li>Instal dependensi PHP dan siapkan file konfigurasi <code>.env</code>:
+    <pre>composer install
+copy .env.example .env
+php artisan key:generate
+php artisan storage:link</pre>
+  </li>
+  <li>Buat database MySQL bernama <code>thriftly_db</code> di phpMyAdmin/MySQL, lalu sesuaikan <code>DB_USERNAME</code> &amp; <code>DB_PASSWORD</code> di file <code>.env</code>.</li>
+  <li>Isi tabel &amp; data awal dengan salah satu cara berikut:
+    <ul>
+      <li><strong>Via Artisan (disarankan):</strong> <code>php artisan migrate --seed</code></li>
+      <li><strong>Via SQL Dump:</strong> impor file <code>database/thriftly_db.sql</code> ke database <code>thriftly_db</code>.</li>
+    </ul>
+  </li>
+  <li>Jalankan server lokal dan buka <code>http://127.0.0.1:8000</code>:
+    <pre>php artisan serve</pre>
+  </li>
+</ol>
+
+<h3>3.3 Akun Demo Bawaan (Password: <code>password</code>)</h3>
+<table>
+  <thead>
+    <tr><th>Role</th><th>Username</th><th>Email Login</th><th>Keterangan Data Seeder</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Admin / Kurator</td><td><code>@admin_thriftly</code></td><td><code>admin@thriftly.test</code></td><td>Akses kurasi (1 hoodie pending), kategori, pantau transaksi, moderasi ulasan.</td></tr>
+    <tr><td>Member (Jual &amp; Beli)</td><td><code>@nadia_thrift</code></td><td><code>nadia@thriftly.test</code></td><td>Menjual jaket, sepatu, tas, hoodie; memiliki 1 nego masuk &amp; riwayat chat.</td></tr>
+    <tr><td>Member (Jual &amp; Beli)</td><td><code>@budi_s</code></td><td><code>budi@thriftly.test</code></td><td>Menjual kemeja &amp; buku; memiliki 1 pesan belum dibaca &amp; 1 nego aktif.</td></tr>
+  </tbody>
+</table>
+
+<h2>4. Panduan Penggunaan Singkat</h2>
+<ol>
+  <li><strong>Menjelajah Katalog &amp; Ganti Bahasa:</strong> Gunakan kolom pencarian, pill kategori 1-klik, dan filter Grade A/B/C di halaman utama. Klik tombol <strong>ID | EN</strong> di kanan atas untuk mengganti bahasa kapan saja.</li>
+  <li><strong>Registrasi &amp; Login:</strong> Klik <strong>Daftar</strong> menggunakan <em>username</em> unik (tanpa spasi) untuk langsung menjadi Member dual-role, atau gunakan tombol <strong>Quick Fill</strong> di halaman Login untuk mencoba akun demo.</li>
+  <li><strong>Menjual Barang (Member):</strong> Klik tombol <strong>+ Jual</strong> → isi detail barang, Grade A/B/C (wajib isi detail minus jika Grade C), upload foto atau tempel URL Unsplash → klik <strong>Simpan</strong>. Barang tampil di katalog setelah disetujui Admin.</li>
+  <li><strong>Chat, Nego &amp; Proposal Pemesanan (Member):</strong> Buka detail produk milik penjual lain → klik <strong>Chat Penjual</strong> untuk bertanya, klik <strong>Ajukan Nego</strong> untuk menawar (min. 50%), atau klik <strong>Ajukan Pemesanan</strong> → pilih alamat &amp; metode (<strong>COD / Transfer Langsung</strong>) → kirim proposal.</li>
+  <li><strong>Menyelesaikan Transaksi &amp; Ulasan:</strong> Penjual membuka <em>Dashboard → Pesanan Masuk</em> untuk berkoordinasi lewat <strong>Chat In-App</strong> lalu klik <strong>Konfirmasi &amp; Proses</strong>. Setelah barang diterima, pembeli membuka <em>Pesanan Saya</em> → klik <strong>Konfirmasi Barang Diterima</strong> → klik <strong>Tulis Ulasan</strong>.</li>
+  <li><strong>Kurasi &amp; Moderasi (Admin):</strong> Masuk sebagai <code>@admin_thriftly</code> → buka <strong>Kurasi Produk</strong> untuk menyetujui/menolak barang baru, kelola <strong>Kategori</strong>, pantau log di <strong>Pantau Transaksi</strong>, atau moderasi di <strong>Moderasi Ulasan</strong>.</li>
+</ol>
+
+<div class="page-break"></div>
+
+<h2>5. Screenshots Aplikasi</h2>
+
+<div class="two-col">
+  <div class="shot-card">
+    <img src="screenshots/01-katalog-id.png" alt="Katalog Indonesia">
+    <div class="shot-caption"><strong>Gambar 1. Katalog Publik (Bahasa Indonesia)</strong> — Pencarian, pill kategori 1-klik, filter Grade A/B/C, dan kartu produk dengan badge kondisi.</div>
+  </div>
+  <div class="shot-card">
+    <img src="screenshots/02-katalog-en.png" alt="Katalog English">
+    <div class="shot-caption"><strong>Gambar 2. Lokalisasi Bahasa Inggris (EN)</strong> — Seluruh label antarmuka, hero banner, dan nama kategori berubah otomatis lewat middleware <code>SetLocale</code>.</div>
+  </div>
+</div>
+
+<div class="shot-card">
+  <img src="screenshots/03-detail-produk.png" alt="Detail Produk">
+  <div class="shot-caption"><strong>Gambar 3. Halaman Detail Produk</strong> — Menampilkan Grade kondisi, catatan minus, rating penjual, tombol Ajukan Pemesanan, Ajukan Nego, Chat Penjual, dan Ulasan Penjual.</div>
+</div>
+
+<div class="shot-card">
+  <img src="screenshots/04-dashboard-member.png" alt="Dashboard Member">
+  <div class="shot-caption"><strong>Gambar 4. Profil &amp; Dashboard Member</strong> — Header banner &amp; PFP default Thriftly, strip 4 metrik yang dapat diklik, sidebar Jual/Beli terpusat, dan tab aktivitas interaktif.</div>
+</div>
+
+<div class="page-break"></div>
+
+<div class="two-col">
+  <div class="shot-card">
+    <img src="screenshots/05-chat-inapp.png" alt="In-App Chat">
+    <div class="shot-caption"><strong>Gambar 5. Fitur In-App Chat</strong> — Ruang obrolan langsung per produk antar Member dengan kartu produk tersemat &amp; badge pesan belum dibaca.</div>
+  </div>
+  <div class="shot-card">
+    <img src="screenshots/06-proposal-pemesanan.png" alt="Proposal Pemesanan">
+    <div class="shot-caption"><strong>Gambar 6. Proposal Pemesanan (Tanpa Bayar di Aplikasi)</strong> — Pilihan COD / Transfer Langsung, disclaimer platform perantara, dan ringkasan harga kesepakatan.</div>
+  </div>
+</div>
+
+<div class="shot-card">
+  <img src="screenshots/07-kurasi-admin.png" alt="Kurasi Admin">
+  <div class="shot-caption"><strong>Gambar 7. Panel Kurasi Produk (Admin)</strong> — Filter status dengan badge jumlah antrean, detail minus barang, serta aksi Setujui/Tolak dengan catatan kurasi.</div>
+</div>
+
+<div class="shot-card">
+  <div class="mobile-wrap">
+    <img src="screenshots/08-mobile-responsive.png" alt="Mobile Responsive">
+    <div>
+      <div class="shot-caption" style="margin-top:0;">
+        <strong>Gambar 8. Tampilan Mobile-Friendly (390px)</strong><br><br>
+        Tata letak Bootstrap 5 beradaptasi otomatis menjadi navbar lipat (<em>hamburger menu</em>), kolom filter bertumpuk rapi, dan grid produk 2 kolom yang nyaman di layar ponsel.
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2>6. Verifikasi Teknis &amp; Evaluasi Pengguna</h2>
+<div class="note-box">
+  <strong>Hasil Pengujian Otomatis (PHPUnit):</strong> <code>9 tests, 88 assertions — PASS 100%</code> (mencakup lokalisasi ID/EN, proteksi middleware antar role, proteksi beli barang sendiri, wajib minus Grade C, kurasi ulang saat edit, anti-lowball 50%, registrasi username, In-App Chat, edit profil, serta seluruh siklus 5 CRUD dan transaksi pemesanan).
+</div>
+
+<h3>Rekap Feedback Uji Coba Target Pengguna</h3>
+<table>
+  <thead>
+    <tr><th>No</th><th>Responden (Target Pengguna)</th><th>Skenario Uji</th><th>Feedback &amp; Penilaian</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td><em>[Nama / Inisial Responden 1]</em></td><td>Cari barang, ganti bahasa ID/EN, Chat &amp; Nego</td><td><em>[Isi feedback hasil uji coba nyata]</em></td></tr>
+    <tr><td>2</td><td><em>[Nama / Inisial Responden 2]</em></td><td>Daftar akun, jual produk Grade C, kelola pesanan</td><td><em>[Isi feedback hasil uji coba nyata]</em></td></tr>
+    <tr><td>3</td><td><em>[Nama / Inisial Responden 3]</em></td><td>Akses dari HP (mobile) &amp; beri ulasan penjual</td><td><em>[Isi feedback hasil uji coba nyata]</em></td></tr>
+  </tbody>
+</table>
+
+</body>
+</html>

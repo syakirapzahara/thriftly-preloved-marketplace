@@ -16,8 +16,9 @@ class Order extends Model
         'offer_id',
         'address_id',
         'final_price',
-        'payment_proof',
-        'tracking_number',
+        'handover_method',
+        'buyer_note',
+        'seller_note',
         'status',
     ];
 
@@ -54,10 +55,8 @@ class Order extends Model
     public function statusBadgeClass(): string
     {
         return match ($this->status) {
-            'pending_payment' => 'bg-warning text-dark',
-            'waiting_verification' => 'bg-info text-dark',
-            'paid' => 'bg-primary',
-            'shipped' => 'bg-dark',
+            'pending' => 'bg-warning text-dark',
+            'in_progress' => 'bg-primary',
             'completed' => 'bg-success',
             'cancelled' => 'bg-danger',
             default => 'bg-secondary',

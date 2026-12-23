@@ -45,14 +45,14 @@ class AuthController extends Controller
     public function register(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:120'],
+            'name' => ['required', 'string', 'min:3', 'max:30', 'alpha_dash', 'unique:users,name'],
             'email' => ['required', 'email', 'max:150', 'unique:users,email'],
             'phone' => ['required', 'string', 'max:30'],
             'password' => ['required', 'string', 'min:6', 'confirmed'],
         ]);
 
         $user = User::create([
-            'name' => $validated['name'],
+            'name' => strtolower($validated['name']),
             'email' => $validated['email'],
             'phone' => $validated['phone'],
             'role' => 'member',

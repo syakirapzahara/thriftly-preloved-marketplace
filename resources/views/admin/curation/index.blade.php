@@ -4,12 +4,13 @@
 
 @section('content')
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <h4 class="mb-0">{{ __('messages.curation') }}</h4>
-    <div class="btn-group btn-group-sm">
+    <h4 class="fw-bold mb-0">{{ __('messages.curation') }}</h4>
+    <div class="d-flex flex-wrap gap-1">
         @foreach(['pending', 'approved', 'rejected', 'reserved', 'sold'] as $st)
             <a href="{{ route('admin.curation.index', ['status' => $st]) }}"
-               class="btn {{ $status === $st ? 'btn-success' : 'btn-outline-secondary' }}">
+               class="btn btn-sm rounded-pill {{ $status === $st ? 'btn-success' : 'btn-outline-secondary' }}">
                 {{ __('messages.status_' . $st) }}
+                <span class="badge {{ $status === $st ? 'bg-white text-success' : 'bg-secondary' }} ms-1">{{ $counts[$st] ?? 0 }}</span>
             </a>
         @endforeach
     </div>
@@ -32,15 +33,20 @@
                 @forelse($products as $product)
                     <tr>
                         <td>
-                            <div class="fw-semibold">{{ $product->title }}</div>
-                            <div class="small text-muted">{{ $product->brand }} · {{ $product->size }} · {{ $product->category->localized_name }}</div>
-                            @if($product->defect_notes)
-                                <div class="small text-danger">Minus: {{ $product->defect_notes }}</div>
-                            @endif
+                            <div class="d-flex align-items-center gap-2">
+                                <img src="{{ $product->imageUrl() }}" alt="{{ $product->title }}" style="width: 48px; height: 48px; object-fit: cover;" class="rounded border flex-shrink-0">
+                                <div>
+                                    <div class="fw-semibold">{{ $product->title }}</div>
+                                    <div class="small text-muted">{{ $product->brand }} · {{ $product->size }} · {{ $product->category->localized_name }}</div>
+                                    @if($product->defect_notes)
+                                        <div class="small text-danger">Minus: {{ $product->defect_notes }}</div>
+                                    @endif
+                                </div>
+                            </div>
                         </td>
                         <td>{{ $product->seller->name }}</td>
                         <td><span class="badge {{ $product->gradeBadgeClass() }}">{{ __('messages.grade_short_' . $product->condition_grade) }}</span></td>
-                        <td>{{ $product->formattedPrice() }}</td>
+                        <td class="fw-semibold text-success">{{ $product->formattedPrice() }}</td>
                         <td>
                             <span class="badge {{ $product->statusBadgeClass() }}">{{ __('messages.status_' . $product->status) }}</span>
                             @if($product->curation_note)
@@ -65,6 +71,9 @@
                                         <button type="submit" class="btn btn-outline-danger">{{ __('messages.reject') }}</button>
                                     </div>
                                 </form>
+                            @endif
+                            @if(in_array($product->status, ['reserved', 'sold']))
+                                <span class="text-muted small">—</span>
                             @endif
                         </td>
                     </tr>

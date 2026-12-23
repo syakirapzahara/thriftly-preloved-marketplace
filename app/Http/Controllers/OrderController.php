@@ -9,7 +9,6 @@ use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -32,15 +31,7 @@ class OrderController extends Controller
             ->orderByDesc('is_default')
             ->get();
 
-        $offer = null;
-        if ($request->filled('offer_id')) {
-            $offer = Offer::where('id', $request->integer('offer_id'))
-                ->where('product_id', $product->id)
-                ->where('buyer_id', $request->user()->id)
-                ->where('status', 'accepted')
-                ->whereDoesntHave('order')
-                ->first();
-        }
+        $offer = $this->findAcceptedOffer($request, $product);
 
         $finalPrice = $offer ? $offer->offered_price : $product->price;
 
@@ -62,23 +53,17 @@ class OrderController extends Controller
         $validated = $request->validate([
             'address_id' => ['required', 'exists:addresses,id'],
             'offer_id' => ['nullable', 'exists:offers,id'],
+            'handover_method' => ['required', 'in:cod,direct_transfer'],
+            'buyer_note' => ['nullable', 'string', 'max:400'],
         ]);
 
         $address = Address::where('id', $validated['address_id'])
             ->where('user_id', $request->user()->id)
             ->firstOrFail();
 
-        $offer = null;
-        if (! empty($validated['offer_id'])) {
-            $offer = Offer::where('id', $validated['offer_id'])
-                ->where('product_id', $product->id)
-                ->where('buyer_id', $request->user()->id)
-                ->where('status', 'accepted')
-                ->whereDoesntHave('order')
-                ->firstOrFail();
-        }
+        $offer = $this->findAcceptedOffer($request, $product, $validated['offer_id'] ?? null);
 
-        $order = DB::transaction(function () use ($request, $product, $address, $offer) {
+        $order = DB::transaction(function () use ($request, $product, $address, $offer, $validated) {
             $lockedProduct = Product::where('id', $product->id)->lockForUpdate()->firstOrFail();
 
             if ($lockedProduct->status !== 'approved') {
@@ -96,10 +81,18 @@ class OrderController extends Controller
                 'offer_id' => $offer?->id,
                 'address_id' => $address->id,
                 'final_price' => $finalPrice,
-                'status' => 'pending_payment',
+                'handover_method' => $validated['handover_method'],
+                'buyer_note' => $validated['buyer_note'] ?? null,
+                'status' => 'pending',
             ]);
 
             $lockedProduct->update(['status' => 'reserved']);
+
+            Offer::where('product_id', $lockedProduct->id)
+                ->when($offer, fn ($q) => $q->where('id', '!=', $offer->id))
+                ->whereIn('status', ['pending', 'accepted'])
+                ->whereDoesntHave('order')
+                ->update(['status' => 'rejected']);
 
             return $order;
         });
@@ -130,33 +123,9 @@ class OrderController extends Controller
         return view('buyer.orders.show', compact('order'));
     }
 
-    public function uploadPayment(Request $request, Order $order): RedirectResponse
-    {
-        if ($order->buyer_id !== $request->user()->id || $order->status !== 'pending_payment') {
-            abort(403, __('messages.unauthorized_action'));
-        }
-
-        $request->validate([
-            'payment_proof' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-        ]);
-
-        if ($order->payment_proof) {
-            Storage::disk('public')->delete($order->payment_proof);
-        }
-
-        $path = $request->file('payment_proof')->store('payments', 'public');
-
-        $order->update([
-            'payment_proof' => $path,
-            'status' => 'waiting_verification',
-        ]);
-
-        return back()->with('success', __('messages.payment_uploaded'));
-    }
-
     public function confirmReceived(Request $request, Order $order): RedirectResponse
     {
-        if ($order->buyer_id !== $request->user()->id || $order->status !== 'shipped') {
+        if ($order->buyer_id !== $request->user()->id || $order->status !== 'in_progress') {
             abort(403, __('messages.unauthorized_action'));
         }
 
@@ -170,7 +139,9 @@ class OrderController extends Controller
 
     public function cancel(Request $request, Order $order): RedirectResponse
     {
-        if ($order->buyer_id !== $request->user()->id || $order->status !== 'pending_payment') {
+        $isParticipant = $order->buyer_id === $request->user()->id || $order->seller_id === $request->user()->id;
+
+        if (! $isParticipant || ! in_array($order->status, ['pending', 'in_progress'], true)) {
             abort(403, __('messages.unauthorized_action'));
         }
 
@@ -193,58 +164,56 @@ class OrderController extends Controller
         return view('seller.orders.index', compact('orders'));
     }
 
-    public function updateTracking(Request $request, Order $order): RedirectResponse
+    public function sellerConfirm(Request $request, Order $order): RedirectResponse
     {
-        if ($order->seller_id !== $request->user()->id || $order->status !== 'paid') {
+        if ($order->seller_id !== $request->user()->id || ! in_array($order->status, ['pending', 'in_progress'], true)) {
             abort(403, __('messages.unauthorized_action'));
         }
 
         $validated = $request->validate([
-            'tracking_number' => ['required', 'string', 'max:100'],
+            'seller_note' => ['nullable', 'string', 'max:400'],
         ]);
 
         $order->update([
-            'tracking_number' => $validated['tracking_number'],
-            'status' => 'shipped',
+            'seller_note' => $validated['seller_note'] ?? $order->seller_note,
+            'status' => 'in_progress',
         ]);
 
-        return back()->with('success', __('messages.tracking_saved'));
+        return back()->with('success', __('messages.order_in_progress_saved'));
     }
 
     public function adminIndex(Request $request): View
     {
-        $status = $request->query('status', 'waiting_verification');
+        $status = $request->query('status', 'all');
 
         $query = Order::with(['product', 'buyer', 'seller'])->latest();
 
-        if (in_array($status, ['pending_payment', 'waiting_verification', 'paid', 'shipped', 'completed', 'cancelled'], true)) {
+        if (in_array($status, ['pending', 'in_progress', 'completed', 'cancelled'], true)) {
             $query->where('status', $status);
         }
 
         $orders = $query->paginate(10)->withQueryString();
 
-        return view('admin.payments.index', compact('orders', 'status'));
+        $counts = Order::select('status', DB::raw('count(*) as total'))
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
+        $totalCount = Order::count();
+
+        return view('admin.orders.index', compact('orders', 'status', 'counts', 'totalCount'));
     }
 
-    public function verifyPayment(Order $order): RedirectResponse
+    protected function findAcceptedOffer(Request $request, Product $product, ?int $offerId = null): ?Offer
     {
-        if ($order->status !== 'waiting_verification') {
-            return back()->with('error', __('messages.unauthorized_action'));
+        $query = Offer::where('product_id', $product->id)
+            ->where('buyer_id', $request->user()->id)
+            ->where('status', 'accepted')
+            ->whereDoesntHave('order');
+
+        if ($offerId) {
+            $query->where('id', $offerId);
         }
 
-        $order->update(['status' => 'paid']);
-
-        return back()->with('success', __('messages.payment_verified'));
-    }
-
-    public function rejectPayment(Order $order): RedirectResponse
-    {
-        if ($order->status !== 'waiting_verification') {
-            return back()->with('error', __('messages.unauthorized_action'));
-        }
-
-        $order->update(['status' => 'pending_payment']);
-
-        return back()->with('success', __('messages.payment_rejected'));
+        return $query->latest()->first();
     }
 }

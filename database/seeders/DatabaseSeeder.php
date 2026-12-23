@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Address;
 use App\Models\Category;
+use App\Models\ChatMessage;
 use App\Models\Offer;
 use App\Models\Product;
 use App\Models\User;
@@ -17,7 +18,7 @@ class DatabaseSeeder extends Seeder
         User::updateOrCreate(
             ['email' => 'admin@thriftly.test'],
             [
-                'name' => 'Admin Kurator',
+                'name' => 'admin_thriftly',
                 'password' => Hash::make('password'),
                 'role' => 'admin',
                 'phone' => '081200000001',
@@ -27,7 +28,7 @@ class DatabaseSeeder extends Seeder
         $nadia = User::updateOrCreate(
             ['email' => 'nadia@thriftly.test'],
             [
-                'name' => 'Nadia Pratama',
+                'name' => 'nadia_thrift',
                 'password' => Hash::make('password'),
                 'role' => 'member',
                 'phone' => '081200000002',
@@ -37,7 +38,7 @@ class DatabaseSeeder extends Seeder
         $budi = User::updateOrCreate(
             ['email' => 'budi@thriftly.test'],
             [
-                'name' => 'Budi Santoso',
+                'name' => 'budi_s',
                 'password' => Hash::make('password'),
                 'role' => 'member',
                 'phone' => '081200000003',
@@ -156,7 +157,7 @@ class DatabaseSeeder extends Seeder
         }
 
         Address::firstOrCreate(
-            ['user_id' => $budi->id, 'recipient_name' => 'Budi Santoso'],
+            ['user_id' => $budi->id, 'recipient_name' => 'budi_s'],
             [
                 'phone' => '081200000003',
                 'address_line' => 'Jl. Merdeka No. 12, Kos Melati Kamar 4',
@@ -167,7 +168,7 @@ class DatabaseSeeder extends Seeder
         );
 
         Address::firstOrCreate(
-            ['user_id' => $nadia->id, 'recipient_name' => 'Nadia Pratama'],
+            ['user_id' => $nadia->id, 'recipient_name' => 'nadia_thrift'],
             [
                 'phone' => '081200000002',
                 'address_line' => 'Jl. Kemang Raya No. 25, Jakarta Selatan',
@@ -185,6 +186,23 @@ class DatabaseSeeder extends Seeder
                     'message' => 'Halo kak, boleh 340rb ya?',
                 ]
             );
+
+            if (! ChatMessage::where('product_id', $firstProduct->id)->exists()) {
+                ChatMessage::create([
+                    'product_id' => $firstProduct->id,
+                    'sender_id' => $budi->id,
+                    'receiver_id' => $nadia->id,
+                    'body' => 'Halo kak, jaket denimnya masih ready? Lebar dada berapa cm ya?',
+                    'read_at' => now(),
+                ]);
+                ChatMessage::create([
+                    'product_id' => $firstProduct->id,
+                    'sender_id' => $nadia->id,
+                    'receiver_id' => $budi->id,
+                    'body' => 'Halo masih ready kak! Lebar dada sekitar 55 cm, kondisi mulus banget.',
+                    'read_at' => null,
+                ]);
+            }
         }
     }
 }

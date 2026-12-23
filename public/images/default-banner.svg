@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 280" width="1200" height="280" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <pattern id="linen" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#157347" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="280" fill="#eef3ef"/>
+  <rect width="1200" height="280" fill="url(#linen)"/>
+  <circle cx="1050" cy="50" r="170" fill="#dce7df"/>
+  <circle cx="960" cy="240" r="130" fill="#e2ebe4"/>
+  <circle cx="160" cy="250" r="140" fill="#e4ede6"/>
+  <text x="1140" y="246" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="700" letter-spacing="3" fill="#157347" fill-opacity="0.16">THRIFTLY</text>
+</svg>

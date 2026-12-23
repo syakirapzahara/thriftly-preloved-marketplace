@@ -3,7 +3,7 @@
 @section('title', __('messages.incoming_offers'))
 
 @section('content')
-<h4 class="mb-3">{{ __('messages.incoming_offers') }}</h4>
+<h4 class="fw-bold mb-3">{{ __('messages.incoming_offers') }}</h4>
 
 <div class="card shadow-sm">
     <div class="table-responsive">
@@ -35,11 +35,16 @@
                             @if($offer->status === 'pending' && $offer->product->status === 'approved')
                                 <form action="{{ route('seller.offers.accept', $offer) }}" method="POST" class="d-inline">
                                     @csrf
-                                    <button type="submit" class="btn btn-sm btn-success">{{ __('messages.accept_offer') }}</button>
+                                    <button type="submit" class="btn btn-sm btn-success rounded-pill">{{ __('messages.accept_offer') }}</button>
                                 </form>
                                 <form action="{{ route('seller.offers.reject', $offer) }}" method="POST" class="d-inline">
                                     @csrf
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">{{ __('messages.reject_offer') }}</button>
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">{{ __('messages.reject_offer') }}</button>
+                                </form>
+                            @elseif($offer->status === 'accepted' && ! $offer->order)
+                                <form action="{{ route('seller.offers.revoke', $offer) }}" method="POST" class="d-inline" onsubmit="return confirm('{{ __('messages.confirm_delete') }}')">
+                                    @csrf
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">{{ __('messages.revoke_offer') }}</button>
                                 </form>
                             @else
                                 <span class="text-muted small">—</span>
