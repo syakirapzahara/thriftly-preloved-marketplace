@@ -1,0 +1,11 @@
+/vendor
+/node_modules
+/docs
+/tests
+/storage/logs/*
+/storage/framework/views/*
+/storage/framework/cache/*
+/storage/framework/sessions/*
+/database/thriftly_db.sql
+.env
+.phpunit.result.cache
