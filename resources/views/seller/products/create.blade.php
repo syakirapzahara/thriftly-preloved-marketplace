@@ -70,7 +70,7 @@
                             <div class="mb-3">
                                 <label for="defect_notes" class="form-label fw-semibold">
                                     {{ __('messages.defect_notes') }}
-                                    <span id="gradeCHint" class="badge bg-warning text-dark ms-1 d-none">Wajib untuk Grade C</span>
+                                    <span id="gradeCHint" class="badge bg-warning text-dark ms-1 d-none">{{ __('messages.grade_c_required_badge') }}</span>
                                 </label>
                                 <textarea name="defect_notes" id="defect_notes" rows="2" placeholder="{{ __('messages.defect_placeholder') }}"
                                           class="form-control @error('defect_notes') is-invalid @enderror">{{ old('defect_notes') }}</textarea>
@@ -87,16 +87,27 @@
 
                         <div class="col-md-4">
                             <div class="p-3 bg-light rounded-3 border">
-                                <div class="fw-semibold small mb-2"><i class="bi bi-image text-success me-1"></i>{{ __('messages.image') }}</div>
-                                <div class="product-img-wrap rounded border mb-3">
-                                    <img id="livePreview" src="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=800&q=80" alt="Preview">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="fw-semibold small"><i class="bi bi-images text-success me-1"></i>{{ __('messages.image') }}</span>
+                                    <span id="photoCounter" class="badge badge-soft-neutral rounded-pill">0 / 5</span>
                                 </div>
+                                <div class="text-muted mb-2" style="font-size: 0.75rem;">{{ __('messages.multi_image_hint') }}</div>
+
+                                <div class="product-img-wrap rounded border mb-2">
+                                    <img id="livePreview" src="{{ asset('images/default-product.svg') }}" alt="Preview">
+                                </div>
+                                <div id="multiPreviewGrid" class="d-flex flex-wrap gap-2 mb-3"></div>
+
+                                {{-- Real hidden input synced via DataTransfer so multiple picks accumulate --}}
+                                <input type="file" name="images[]" id="images" accept="image/*" multiple class="d-none">
+                                <input type="file" id="imagePicker" accept="image/*" multiple class="d-none">
 
                                 <div class="mb-3">
-                                    <label for="image" class="form-label small">Upload (JPG/PNG/WEBP, max 2MB)</label>
-                                    <input type="file" name="image" id="image" accept="image/*"
-                                           class="form-control form-control-sm @error('image') is-invalid @enderror">
-                                    @error('image')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                    <button type="button" id="addPhotoBtn" class="btn btn-sm btn-outline-success w-100 rounded-pill fw-semibold">
+                                        <i class="bi bi-plus-circle me-1"></i>{{ __('messages.add_photo_btn') }}
+                                    </button>
+                                    @error('images')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
+                                    @error('images.*')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
                                 </div>
 
                                 <div class="mb-0">
@@ -127,9 +138,76 @@
 @push('scripts')
 <script>
 const preview = document.getElementById('livePreview');
-document.getElementById('image').addEventListener('change', function (e) {
-    if (e.target.files[0]) preview.src = URL.createObjectURL(e.target.files[0]);
+const defaultPreview = preview.src;
+const multiGrid = document.getElementById('multiPreviewGrid');
+const realInput = document.getElementById('images');
+const picker = document.getElementById('imagePicker');
+const addPhotoBtn = document.getElementById('addPhotoBtn');
+const photoCounter = document.getElementById('photoCounter');
+
+let selectedFiles = [];
+
+function syncFilesAndRender() {
+    const dt = new DataTransfer();
+    selectedFiles.forEach(file => dt.items.add(file));
+    realInput.files = dt.files;
+
+    photoCounter.textContent = `${selectedFiles.length} / 5`;
+    addPhotoBtn.disabled = selectedFiles.length >= 5;
+    multiGrid.innerHTML = '';
+
+    if (selectedFiles.length === 0) {
+        preview.src = defaultPreview;
+        return;
+    }
+
+    selectedFiles.forEach((file, idx) => {
+        const url = URL.createObjectURL(file);
+        if (idx === 0) preview.src = url;
+
+        const wrap = document.createElement('div');
+        wrap.className = 'position-relative';
+
+        const img = document.createElement('img');
+        img.src = url;
+        img.className = 'gallery-thumb' + (idx === 0 ? ' active' : '');
+        img.onclick = () => { preview.src = url; };
+        wrap.appendChild(img);
+
+        if (idx === 0) {
+            const badge = document.createElement('span');
+            badge.className = 'badge bg-success position-absolute top-0 start-0';
+            badge.style.fontSize = '0.58rem';
+            badge.textContent = @json(__('messages.cover_badge'));
+            wrap.appendChild(badge);
+        }
+
+        const rm = document.createElement('button');
+        rm.type = 'button';
+        rm.className = 'btn btn-danger btn-sm p-0 position-absolute top-0 end-0 rounded-circle d-flex align-items-center justify-content-center';
+        rm.style.cssText = 'width:18px;height:18px;font-size:0.65rem;line-height:1;';
+        rm.innerHTML = '&times;';
+        rm.onclick = () => {
+            selectedFiles.splice(idx, 1);
+            syncFilesAndRender();
+        };
+        wrap.appendChild(rm);
+
+        multiGrid.appendChild(wrap);
+    });
+}
+
+addPhotoBtn.addEventListener('click', () => picker.click());
+picker.addEventListener('change', function (e) {
+    const incoming = Array.from(e.target.files);
+    for (const file of incoming) {
+        if (selectedFiles.length >= 5) break;
+        selectedFiles.push(file);
+    }
+    picker.value = '';
+    syncFilesAndRender();
 });
+
 document.getElementById('image_url').addEventListener('input', function (e) {
     if (e.target.value.startsWith('http')) preview.src = e.target.value;
 });

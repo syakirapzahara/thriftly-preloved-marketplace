@@ -6,7 +6,6 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 
 class AuthController extends Controller
@@ -28,7 +27,14 @@ class AuthController extends Controller
         if (Auth::attempt($credentials, $remember)) {
             $request->session()->regenerate();
 
-            return $this->redirectByRole($request->user())
+            $user = $request->user();
+
+            if ($user->isAdmin()) {
+                return redirect()->route('admin.dashboard')
+                    ->with('success', __('messages.login_success'));
+            }
+
+            return redirect()->intended(route('member.dashboard'))
                 ->with('success', __('messages.login_success'));
         }
 
@@ -44,6 +50,10 @@ class AuthController extends Controller
 
     public function register(Request $request): RedirectResponse
     {
+        $request->merge([
+            'name' => strtolower(trim((string) $request->input('name'))),
+        ]);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'min:3', 'max:30', 'alpha_dash', 'unique:users,name'],
             'email' => ['required', 'email', 'max:150', 'unique:users,email'],
@@ -51,13 +61,14 @@ class AuthController extends Controller
             'password' => ['required', 'string', 'min:6', 'confirmed'],
         ]);
 
-        $user = User::create([
-            'name' => strtolower($validated['name']),
+        $user = new User([
+            'name' => $validated['name'],
             'email' => $validated['email'],
             'phone' => $validated['phone'],
-            'role' => 'member',
-            'password' => Hash::make($validated['password']),
+            'password' => $validated['password'],
         ]);
+        $user->role = 'member';
+        $user->save();
 
         Auth::login($user);
         $request->session()->regenerate();

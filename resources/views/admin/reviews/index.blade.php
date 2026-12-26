@@ -25,7 +25,13 @@
                         <td><span class="badge bg-warning text-dark">{{ $review->rating }} / 5</span></td>
                         <td>{{ $review->comment }}</td>
                         <td class="text-end">
-                            <form action="{{ route('admin.reviews.destroy', $review) }}" method="POST" onsubmit="return confirm('{{ __('messages.confirm_delete') }}')">
+                            <form action="{{ route('admin.reviews.destroy', $review) }}" method="POST"
+                                  data-confirm="true"
+                                  data-confirm-title="{{ __('messages.delete') }}"
+                                  data-confirm-message="{{ __('messages.confirm_delete_review') }}"
+                                  data-confirm-btn="{{ __('messages.delete') }}"
+                                  data-confirm-variant="danger"
+                                  data-confirm-check="true">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn btn-sm btn-outline-danger">{{ __('messages.delete') }}</button>

@@ -29,38 +29,54 @@ class ProfileController extends Controller
             'reset_banner' => ['nullable', 'boolean'],
         ]);
 
+        $newFiles = [];
+        $oldFilesToDelete = [];
+
         $avatarPath = $user->avatar;
         if ($request->boolean('reset_avatar')) {
             if ($user->avatar && ! str_starts_with($user->avatar, 'http')) {
-                Storage::disk('public')->delete($user->avatar);
+                $oldFilesToDelete[] = $user->avatar;
             }
             $avatarPath = null;
         } elseif ($request->hasFile('avatar')) {
             if ($user->avatar && ! str_starts_with($user->avatar, 'http')) {
-                Storage::disk('public')->delete($user->avatar);
+                $oldFilesToDelete[] = $user->avatar;
             }
             $avatarPath = $request->file('avatar')->store('avatars', 'public');
+            $newFiles[] = $avatarPath;
         }
 
         $bannerPath = $user->banner;
         if ($request->boolean('reset_banner')) {
             if ($user->banner && ! str_starts_with($user->banner, 'http')) {
-                Storage::disk('public')->delete($user->banner);
+                $oldFilesToDelete[] = $user->banner;
             }
             $bannerPath = null;
         } elseif ($request->hasFile('banner')) {
             if ($user->banner && ! str_starts_with($user->banner, 'http')) {
-                Storage::disk('public')->delete($user->banner);
+                $oldFilesToDelete[] = $user->banner;
             }
             $bannerPath = $request->file('banner')->store('banners', 'public');
+            $newFiles[] = $bannerPath;
         }
 
-        $user->update([
-            'phone' => $validated['phone'],
-            'bio' => $validated['bio'] ?? null,
-            'avatar' => $avatarPath,
-            'banner' => $bannerPath,
-        ]);
+        try {
+            $user->update([
+                'phone' => $validated['phone'],
+                'bio' => $validated['bio'] ?? null,
+                'avatar' => $avatarPath,
+                'banner' => $bannerPath,
+            ]);
+        } catch (\Throwable $e) {
+            foreach ($newFiles as $path) {
+                Storage::disk('public')->delete($path);
+            }
+            throw $e;
+        }
+
+        foreach ($oldFilesToDelete as $path) {
+            Storage::disk('public')->delete($path);
+        }
 
         $targetRoute = $user->isAdmin() ? 'admin.dashboard' : 'member.dashboard';
 

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Address;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class AddressController extends Controller
@@ -37,20 +38,22 @@ class AddressController extends Controller
             'is_default' => ['nullable', 'boolean'],
         ]);
 
-        $isDefault = $request->boolean('is_default') || ! $request->user()->addresses()->exists();
+        DB::transaction(function () use ($request, $validated) {
+            $isDefault = $request->boolean('is_default') || ! $request->user()->addresses()->exists();
 
-        if ($isDefault) {
-            $request->user()->addresses()->update(['is_default' => false]);
-        }
+            if ($isDefault) {
+                $request->user()->addresses()->update(['is_default' => false]);
+            }
 
-        $request->user()->addresses()->create([
-            'recipient_name' => $validated['recipient_name'],
-            'phone' => $validated['phone'],
-            'address_line' => $validated['address_line'],
-            'city' => $validated['city'],
-            'postal_code' => $validated['postal_code'],
-            'is_default' => $isDefault,
-        ]);
+            $request->user()->addresses()->create([
+                'recipient_name' => $validated['recipient_name'],
+                'phone' => $validated['phone'],
+                'address_line' => $validated['address_line'],
+                'city' => $validated['city'],
+                'postal_code' => $validated['postal_code'],
+                'is_default' => $isDefault,
+            ]);
+        });
 
         return redirect()->route('buyer.addresses.index')
             ->with('success', __('messages.address_created'));
@@ -76,20 +79,35 @@ class AddressController extends Controller
             'is_default' => ['nullable', 'boolean'],
         ]);
 
-        $isDefault = $request->boolean('is_default');
+        DB::transaction(function () use ($request, $address, $validated) {
+            $wantsDefault = $request->boolean('is_default');
+            $wasDefault = (bool) $address->is_default;
 
-        if ($isDefault) {
-            $request->user()->addresses()->where('id', '!=', $address->id)->update(['is_default' => false]);
-        }
+            if ($wantsDefault) {
+                $request->user()->addresses()->where('id', '!=', $address->id)->update(['is_default' => false]);
+                $finalDefault = true;
+            } elseif ($wasDefault) {
+                // Never leave user with zero default addresses
+                $fallback = $request->user()->addresses()->where('id', '!=', $address->id)->latest()->first();
+                if ($fallback) {
+                    $fallback->update(['is_default' => true]);
+                    $finalDefault = false;
+                } else {
+                    $finalDefault = true;
+                }
+            } else {
+                $finalDefault = false;
+            }
 
-        $address->update([
-            'recipient_name' => $validated['recipient_name'],
-            'phone' => $validated['phone'],
-            'address_line' => $validated['address_line'],
-            'city' => $validated['city'],
-            'postal_code' => $validated['postal_code'],
-            'is_default' => $isDefault,
-        ]);
+            $address->update([
+                'recipient_name' => $validated['recipient_name'],
+                'phone' => $validated['phone'],
+                'address_line' => $validated['address_line'],
+                'city' => $validated['city'],
+                'postal_code' => $validated['postal_code'],
+                'is_default' => $finalDefault,
+            ]);
+        });
 
         return redirect()->route('buyer.addresses.index')
             ->with('success', __('messages.address_updated'));
@@ -103,15 +121,17 @@ class AddressController extends Controller
             return back()->with('error', __('messages.address_in_use'));
         }
 
-        $wasDefault = $address->is_default;
-        $address->delete();
+        DB::transaction(function () use ($request, $address) {
+            $wasDefault = (bool) $address->is_default;
+            $address->delete();
 
-        if ($wasDefault) {
-            $next = $request->user()->addresses()->latest()->first();
-            if ($next) {
-                $next->update(['is_default' => true]);
+            if ($wasDefault) {
+                $next = $request->user()->addresses()->latest()->first();
+                if ($next) {
+                    $next->update(['is_default' => true]);
+                }
             }
-        }
+        });
 
         return redirect()->route('buyer.addresses.index')
             ->with('success', __('messages.address_deleted'));

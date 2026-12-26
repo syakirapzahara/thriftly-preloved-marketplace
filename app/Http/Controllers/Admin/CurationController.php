@@ -16,7 +16,7 @@ class CurationController extends Controller
     {
         $status = $request->query('status', 'pending');
 
-        $query = Product::with(['seller', 'category'])->latest();
+        $query = Product::with(['seller', 'category', 'images'])->latest();
 
         if (in_array($status, ['pending', 'approved', 'rejected', 'reserved', 'sold'], true)) {
             $query->where('status', $status);
@@ -43,7 +43,9 @@ class CurationController extends Controller
 
         $product->update([
             'status' => 'approved',
-            'curation_note' => $validated['curation_note'] ?: __('messages.curation_approved'),
+            'curation_note' => ! empty($validated['curation_note'])
+                ? $validated['curation_note']
+                : __('messages.curation_approved'),
         ]);
 
         return back()->with('success', __('messages.curation_approved'));

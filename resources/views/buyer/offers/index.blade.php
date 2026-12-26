@@ -34,7 +34,12 @@
                         <td class="text-end">
                             @if($offer->status === 'pending' && $offer->product->status === 'approved')
                                 <a href="{{ route('buyer.offers.edit', $offer) }}" class="btn btn-sm btn-outline-warning rounded-pill">{{ __('messages.edit') }}</a>
-                                <form action="{{ route('buyer.offers.destroy', $offer) }}" method="POST" class="d-inline" onsubmit="return confirm('{{ __('messages.confirm_delete') }}')">
+                                <form action="{{ route('buyer.offers.destroy', $offer) }}" method="POST" class="d-inline"
+                                      data-confirm="true"
+                                      data-confirm-title="{{ __('messages.cancel_offer') }}"
+                                      data-confirm-message="{{ __('messages.confirm_cancel_offer') }}"
+                                      data-confirm-btn="{{ __('messages.cancel_offer') }}"
+                                      data-confirm-variant="danger">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">{{ __('messages.cancel_offer') }}</button>
@@ -43,7 +48,12 @@
                                 <a href="{{ route('buyer.checkout.show', ['product' => $offer->product_id, 'offer_id' => $offer->id]) }}" class="btn btn-sm btn-success rounded-pill">
                                     <i class="bi bi-bag-check me-1"></i>{{ __('messages.checkout_offer') }}
                                 </a>
-                                <form action="{{ route('buyer.offers.destroy', $offer) }}" method="POST" class="d-inline" onsubmit="return confirm('{{ __('messages.confirm_delete') }}')">
+                                <form action="{{ route('buyer.offers.destroy', $offer) }}" method="POST" class="d-inline"
+                                      data-confirm="true"
+                                      data-confirm-title="{{ __('messages.cancel_offer') }}"
+                                      data-confirm-message="{{ __('messages.confirm_cancel_offer') }}"
+                                      data-confirm-btn="{{ __('messages.cancel_offer') }}"
+                                      data-confirm-variant="danger">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">{{ __('messages.cancel_offer') }}</button>

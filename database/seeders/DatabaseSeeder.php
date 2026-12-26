@@ -15,35 +15,35 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        User::updateOrCreate(
+        $admin = User::updateOrCreate(
             ['email' => 'admin@thriftly.test'],
             [
                 'name' => 'admin_thriftly',
                 'password' => Hash::make('password'),
-                'role' => 'admin',
                 'phone' => '081200000001',
             ]
         );
+        $admin->forceFill(['role' => 'admin'])->save();
 
         $nadia = User::updateOrCreate(
             ['email' => 'nadia@thriftly.test'],
             [
                 'name' => 'nadia_thrift',
                 'password' => Hash::make('password'),
-                'role' => 'member',
                 'phone' => '081200000002',
             ]
         );
+        $nadia->forceFill(['role' => 'member'])->save();
 
         $budi = User::updateOrCreate(
             ['email' => 'budi@thriftly.test'],
             [
                 'name' => 'budi_s',
                 'password' => Hash::make('password'),
-                'role' => 'member',
                 'phone' => '081200000003',
             ]
         );
+        $budi->forceFill(['role' => 'member'])->save();
 
         $categoriesData = [
             ['name_id' => 'Jaket & Outerwear', 'name_en' => 'Jackets & Outerwear', 'slug' => 'jaket-outerwear', 'description' => 'Jaket denim, hoodie, parka, dan blazer preloved.'],
@@ -51,6 +51,7 @@ class DatabaseSeeder extends Seeder
             ['name_id' => 'Tas & Ransel', 'name_en' => 'Bags & Backpacks', 'slug' => 'tas-ransel', 'description' => 'Tote bag, sling bag, dan ransel harian.'],
             ['name_id' => 'Atasan & Kemeja', 'name_en' => 'Tops & Shirts', 'slug' => 'atasan-kemeja', 'description' => 'Kemeja flanel, kaos vintage, dan knitwear.'],
             ['name_id' => 'Buku & Hobi', 'name_en' => 'Books & Hobbies', 'slug' => 'buku-hobi', 'description' => 'Novel, buku desain, dan perlengkapan hobi preloved.'],
+            ['name_id' => 'Elektronik', 'name_en' => 'Electronics', 'slug' => 'elektronik', 'description' => 'Kamera, headphone, gadget, dan perangkat elektronik preloved terawat.'],
         ];
 
         $categories = [];

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f4f7f5"/>
+      <stop offset="100%" stop-color="#e5efe9"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <g transform="translate(400,275)" fill="none" stroke="#198754" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity="0.55">
+    <path d="M-56 -16 L56 -16 L66 64 L-66 64 Z"/>
+    <path d="M-26 -16 C-26 -50 26 -50 26 -16"/>
+    <path d="M-14 14 L0 28 L20 8"/>
+  </g>
+  <text x="400" y="390" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="600" fill="#4b6356" opacity="0.8">Thriftly Preloved</text>
+</svg>

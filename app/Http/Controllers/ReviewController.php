@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Models\Review;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class ReviewController extends Controller
@@ -14,7 +16,7 @@ class ReviewController extends Controller
     {
         $reviews = $request->user()
             ->reviews()
-            ->with(['product', 'order'])
+            ->with(['product.images', 'order'])
             ->latest()
             ->paginate(10);
 
@@ -32,7 +34,7 @@ class ReviewController extends Controller
                 ->with('error', __('messages.already_reviewed'));
         }
 
-        $order->load('product');
+        $order->load('product.images');
 
         return view('buyer.reviews.create', compact('order'));
     }
@@ -43,23 +45,41 @@ class ReviewController extends Controller
             abort(403, __('messages.unauthorized_action'));
         }
 
-        if ($order->review) {
-            return redirect()->route('buyer.orders.show', $order)
-                ->with('error', __('messages.already_reviewed'));
-        }
-
         $validated = $request->validate([
             'rating' => ['required', 'integer', 'min:1', 'max:5'],
             'comment' => ['required', 'string', 'max:1000'],
         ]);
 
-        Review::create([
-            'order_id' => $order->id,
-            'product_id' => $order->product_id,
-            'buyer_id' => $request->user()->id,
-            'rating' => $validated['rating'],
-            'comment' => $validated['comment'],
-        ]);
+        try {
+            $created = DB::transaction(function () use ($order, $request, $validated) {
+                $lockedOrder = Order::where('id', $order->id)->lockForUpdate()->firstOrFail();
+
+                if ($lockedOrder->buyer_id !== $request->user()->id || $lockedOrder->status !== 'completed') {
+                    abort(403, __('messages.unauthorized_action'));
+                }
+
+                if ($lockedOrder->review()->exists()) {
+                    return false;
+                }
+
+                Review::create([
+                    'order_id' => $lockedOrder->id,
+                    'product_id' => $lockedOrder->product_id,
+                    'buyer_id' => $request->user()->id,
+                    'rating' => $validated['rating'],
+                    'comment' => $validated['comment'],
+                ]);
+
+                return true;
+            });
+        } catch (UniqueConstraintViolationException) {
+            $created = false;
+        }
+
+        if (! $created) {
+            return redirect()->route('buyer.orders.show', $order)
+                ->with('error', __('messages.already_reviewed'));
+        }
 
         return redirect()->route('buyer.reviews.index')
             ->with('success', __('messages.review_created'));
@@ -71,7 +91,7 @@ class ReviewController extends Controller
             abort(403, __('messages.unauthorized_action'));
         }
 
-        $review->load('product');
+        $review->load('product.images');
 
         return view('buyer.reviews.edit', compact('review'));
     }
@@ -107,7 +127,7 @@ class ReviewController extends Controller
 
     public function adminIndex(): View
     {
-        $reviews = Review::with(['product', 'buyer'])
+        $reviews = Review::with(['product.images', 'buyer'])
             ->latest()
             ->paginate(10);
 

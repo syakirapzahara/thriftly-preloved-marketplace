@@ -28,7 +28,12 @@
                     </p>
                     <div class="d-flex gap-2">
                         <a href="{{ route('buyer.addresses.edit', $address) }}" class="btn btn-sm btn-outline-warning">{{ __('messages.edit') }}</a>
-                        <form action="{{ route('buyer.addresses.destroy', $address) }}" method="POST" onsubmit="return confirm('{{ __('messages.confirm_delete') }}')">
+                        <form action="{{ route('buyer.addresses.destroy', $address) }}" method="POST"
+                              data-confirm="true"
+                              data-confirm-title="{{ __('messages.delete') }}"
+                              data-confirm-message="{{ __('messages.confirm_delete_address') }}"
+                              data-confirm-btn="{{ __('messages.delete') }}"
+                              data-confirm-variant="danger">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="btn btn-sm btn-outline-danger">{{ __('messages.delete') }}</button>

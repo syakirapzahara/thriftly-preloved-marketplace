@@ -15,7 +15,7 @@ class OfferController extends Controller
     {
         $offers = $request->user()
             ->offers()
-            ->with(['product.seller', 'order'])
+            ->with(['product.seller', 'product.images', 'order'])
             ->latest()
             ->paginate(10);
 
@@ -32,20 +32,6 @@ class OfferController extends Controller
             return back()->with('error', __('messages.product_not_available'));
         }
 
-        $hasActiveOffer = Offer::where('product_id', $product->id)
-            ->where('buyer_id', $request->user()->id)
-            ->where(function ($q) {
-                $q->where('status', 'pending')
-                    ->orWhere(function ($q2) {
-                        $q2->where('status', 'accepted')->whereDoesntHave('order');
-                    });
-            })
-            ->exists();
-
-        if ($hasActiveOffer) {
-            return back()->with('error', __('messages.offer_already_pending'));
-        }
-
         $minOffer = (int) ceil($product->price * 0.5);
 
         $validated = $request->validate([
@@ -56,13 +42,42 @@ class OfferController extends Controller
             'offered_price.min' => __('messages.offer_invalid_price'),
         ]);
 
-        Offer::create([
-            'product_id' => $product->id,
-            'buyer_id' => $request->user()->id,
-            'offered_price' => $validated['offered_price'],
-            'message' => $validated['message'] ?? null,
-            'status' => 'pending',
-        ]);
+        $error = DB::transaction(function () use ($request, $product, $validated) {
+            $lockedProduct = Product::where('id', $product->id)->lockForUpdate()->firstOrFail();
+
+            if ($lockedProduct->status !== 'approved') {
+                return __('messages.product_not_available');
+            }
+
+            $hasActiveOffer = Offer::where('product_id', $lockedProduct->id)
+                ->where('buyer_id', $request->user()->id)
+                ->where(function ($q) {
+                    $q->where('status', 'pending')
+                        ->orWhere(function ($q2) {
+                            $q2->where('status', 'accepted')->whereDoesntHave('order');
+                        });
+                })
+                ->lockForUpdate()
+                ->exists();
+
+            if ($hasActiveOffer) {
+                return __('messages.offer_already_pending');
+            }
+
+            Offer::create([
+                'product_id' => $lockedProduct->id,
+                'buyer_id' => $request->user()->id,
+                'offered_price' => $validated['offered_price'],
+                'message' => $validated['message'] ?? null,
+                'status' => 'pending',
+            ]);
+
+            return null;
+        });
+
+        if ($error !== null) {
+            return back()->with('error', $error);
+        }
 
         return redirect()->route('buyer.offers.index')
             ->with('success', __('messages.offer_created'));
@@ -74,7 +89,7 @@ class OfferController extends Controller
             abort(403, __('messages.unauthorized_action'));
         }
 
-        $offer->load('product');
+        $offer->load('product.images');
 
         if ($offer->status !== 'pending' || $offer->product->status !== 'approved') {
             return redirect()->route('buyer.offers.index')
@@ -90,11 +105,11 @@ class OfferController extends Controller
     {
         $offer->load('product');
 
-        if ($offer->buyer_id !== $request->user()->id || $offer->status !== 'pending') {
+        if ($offer->buyer_id !== $request->user()->id) {
             abort(403, __('messages.unauthorized_action'));
         }
 
-        if ($offer->product->status !== 'approved') {
+        if ($offer->status !== 'pending' || $offer->product->status !== 'approved') {
             return redirect()->route('buyer.offers.index')
                 ->with('error', __('messages.product_not_available'));
         }
@@ -109,10 +124,26 @@ class OfferController extends Controller
             'offered_price.min' => __('messages.offer_invalid_price'),
         ]);
 
-        $offer->update([
-            'offered_price' => $validated['offered_price'],
-            'message' => $validated['message'] ?? null,
-        ]);
+        $updated = DB::transaction(function () use ($offer, $validated) {
+            $lockedOffer = Offer::where('id', $offer->id)->lockForUpdate()->firstOrFail();
+            $lockedProduct = Product::where('id', $lockedOffer->product_id)->lockForUpdate()->firstOrFail();
+
+            if ($lockedOffer->status !== 'pending' || $lockedProduct->status !== 'approved') {
+                return false;
+            }
+
+            $lockedOffer->update([
+                'offered_price' => $validated['offered_price'],
+                'message' => $validated['message'] ?? null,
+            ]);
+
+            return true;
+        });
+
+        if (! $updated) {
+            return redirect()->route('buyer.offers.index')
+                ->with('error', __('messages.product_not_available'));
+        }
 
         return redirect()->route('buyer.offers.index')
             ->with('success', __('messages.offer_updated'));
@@ -120,13 +151,27 @@ class OfferController extends Controller
 
     public function destroy(Request $request, Offer $offer): RedirectResponse
     {
-        $canCancelAccepted = $offer->status === 'accepted' && ! $offer->order()->exists();
-
-        if ($offer->buyer_id !== $request->user()->id || (! ($offer->status === 'pending' || $canCancelAccepted))) {
+        if ($offer->buyer_id !== $request->user()->id) {
             abort(403, __('messages.unauthorized_action'));
         }
 
-        $offer->update(['status' => 'cancelled']);
+        $cancelled = DB::transaction(function () use ($offer) {
+            $lockedOffer = Offer::where('id', $offer->id)->lockForUpdate()->firstOrFail();
+            $canCancelAccepted = $lockedOffer->status === 'accepted' && ! $lockedOffer->order()->exists();
+
+            if (! ($lockedOffer->status === 'pending' || $canCancelAccepted)) {
+                return false;
+            }
+
+            $lockedOffer->update(['status' => 'cancelled']);
+
+            return true;
+        });
+
+        if (! $cancelled) {
+            return redirect()->route('buyer.offers.index')
+                ->with('error', __('messages.offer_no_longer_valid'));
+        }
 
         return redirect()->route('buyer.offers.index')
             ->with('success', __('messages.offer_cancelled'));
@@ -134,7 +179,7 @@ class OfferController extends Controller
 
     public function sellerIndex(Request $request): View
     {
-        $offers = Offer::with(['product', 'buyer', 'order'])
+        $offers = Offer::with(['product.images', 'buyer', 'order'])
             ->whereHas('product', fn ($q) => $q->where('seller_id', $request->user()->id))
             ->latest()
             ->paginate(10);
@@ -144,29 +189,38 @@ class OfferController extends Controller
 
     public function accept(Request $request, Offer $offer): RedirectResponse
     {
-        if ($offer->product->seller_id !== $request->user()->id || $offer->status !== 'pending') {
+        if ($offer->product->seller_id !== $request->user()->id) {
             abort(403, __('messages.unauthorized_action'));
         }
 
-        $accepted = DB::transaction(function () use ($offer) {
+        $result = DB::transaction(function () use ($offer) {
             $lockedProduct = Product::where('id', $offer->product_id)->lockForUpdate()->firstOrFail();
+            $lockedOffer = Offer::where('id', $offer->id)->lockForUpdate()->firstOrFail();
 
-            if ($lockedProduct->status !== 'approved') {
-                return false;
+            if ($lockedOffer->status !== 'pending') {
+                return 'offer_invalid';
             }
 
-            $offer->update(['status' => 'accepted']);
+            if ($lockedProduct->status !== 'approved') {
+                return 'product_unavailable';
+            }
 
-            Offer::where('product_id', $offer->product_id)
-                ->where('id', '!=', $offer->id)
+            $lockedOffer->update(['status' => 'accepted']);
+
+            Offer::where('product_id', $lockedOffer->product_id)
+                ->where('id', '!=', $lockedOffer->id)
                 ->whereIn('status', ['pending', 'accepted'])
                 ->whereDoesntHave('order')
                 ->update(['status' => 'rejected']);
 
-            return true;
+            return 'ok';
         });
 
-        if (! $accepted) {
+        if ($result === 'offer_invalid') {
+            return back()->with('error', __('messages.offer_no_longer_valid'));
+        }
+
+        if ($result === 'product_unavailable') {
             return back()->with('error', __('messages.product_not_available'));
         }
 
@@ -175,22 +229,50 @@ class OfferController extends Controller
 
     public function reject(Request $request, Offer $offer): RedirectResponse
     {
-        if ($offer->product->seller_id !== $request->user()->id || $offer->status !== 'pending') {
+        if ($offer->product->seller_id !== $request->user()->id) {
             abort(403, __('messages.unauthorized_action'));
         }
 
-        $offer->update(['status' => 'rejected']);
+        $rejected = DB::transaction(function () use ($offer) {
+            $lockedOffer = Offer::where('id', $offer->id)->lockForUpdate()->firstOrFail();
+
+            if ($lockedOffer->status !== 'pending') {
+                return false;
+            }
+
+            $lockedOffer->update(['status' => 'rejected']);
+
+            return true;
+        });
+
+        if (! $rejected) {
+            return back()->with('error', __('messages.offer_no_longer_valid'));
+        }
 
         return back()->with('success', __('messages.offer_rejected'));
     }
 
     public function revoke(Request $request, Offer $offer): RedirectResponse
     {
-        if ($offer->product->seller_id !== $request->user()->id || $offer->status !== 'accepted' || $offer->order()->exists()) {
+        if ($offer->product->seller_id !== $request->user()->id) {
             abort(403, __('messages.unauthorized_action'));
         }
 
-        $offer->update(['status' => 'cancelled']);
+        $revoked = DB::transaction(function () use ($offer) {
+            $lockedOffer = Offer::where('id', $offer->id)->lockForUpdate()->firstOrFail();
+
+            if ($lockedOffer->status !== 'accepted' || $lockedOffer->order()->exists()) {
+                return false;
+            }
+
+            $lockedOffer->update(['status' => 'cancelled']);
+
+            return true;
+        });
+
+        if (! $revoked) {
+            return back()->with('error', __('messages.offer_no_longer_valid'));
+        }
 
         return back()->with('success', __('messages.offer_revoked'));
     }

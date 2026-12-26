@@ -48,6 +48,11 @@ class Product extends Model
         return $this->hasMany(Review::class);
     }
 
+    public function images(): HasMany
+    {
+        return $this->hasMany(ProductImage::class)->orderBy('sort_order')->orderBy('id');
+    }
+
     public function gradeBadgeClass(): string
     {
         return match ($this->condition_grade) {
@@ -77,14 +82,53 @@ class Product extends Model
 
     public function imageUrl(): string
     {
-        if (! $this->image) {
-            return 'https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=800&q=80';
+        if ($this->image) {
+            if (str_starts_with($this->image, 'http://') || str_starts_with($this->image, 'https://')) {
+                return $this->image;
+            }
+
+            return asset('storage/' . $this->image);
         }
 
-        if (str_starts_with($this->image, 'http://') || str_starts_with($this->image, 'https://')) {
-            return $this->image;
+        $firstGallery = $this->relationLoaded('images')
+            ? $this->images->first()
+            : $this->images()->first();
+
+        if ($firstGallery) {
+            return $firstGallery->url();
         }
 
-        return asset('storage/' . $this->image);
+        return asset('images/default-product.svg');
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function allImageUrls(): array
+    {
+        $urls = [];
+
+        if ($this->image) {
+            $urls[] = (str_starts_with($this->image, 'http://') || str_starts_with($this->image, 'https://'))
+                ? $this->image
+                : asset('storage/' . $this->image);
+        }
+
+        $gallery = $this->relationLoaded('images')
+            ? $this->images
+            : $this->images()->get();
+
+        foreach ($gallery as $img) {
+            $url = $img->url();
+            if (! in_array($url, $urls, true)) {
+                $urls[] = $url;
+            }
+        }
+
+        if (empty($urls)) {
+            $urls[] = asset('images/default-product.svg');
+        }
+
+        return $urls;
     }
 }

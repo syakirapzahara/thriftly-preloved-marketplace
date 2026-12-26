@@ -17,6 +17,14 @@
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
 --
+-- Current Database: `thriftly_db`
+--
+
+CREATE DATABASE /*!32312 IF NOT EXISTS*/ `thriftly_db` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci */;
+
+USE `thriftly_db`;
+
+--
 -- Table structure for table `addresses`
 --
 
@@ -47,8 +55,8 @@ CREATE TABLE `addresses` (
 LOCK TABLES `addresses` WRITE;
 /*!40000 ALTER TABLE `addresses` DISABLE KEYS */;
 INSERT INTO `addresses` VALUES
-(1,3,'budi_s','081200000003','Jl. Merdeka No. 12, Kos Melati Kamar 4','Bandung','40115',1,'2026-12-22 18:49:11','2026-12-22 18:49:11'),
-(2,2,'nadia_thrift','081200000002','Jl. Kemang Raya No. 25, Jakarta Selatan','Jakarta','12730',1,'2026-12-22 18:49:11','2026-12-22 18:49:11');
+(1,3,'budi_s','081200000003','Jl. Merdeka No. 12, Kos Melati Kamar 4','Bandung','40115',1,'2026-12-22 22:18:40','2026-12-22 22:18:40'),
+(2,2,'nadia_thrift','081200000002','Jl. Kemang Raya No. 25, Jakarta Selatan','Jakarta','12730',1,'2026-12-22 22:18:40','2026-12-22 22:18:40');
 /*!40000 ALTER TABLE `addresses` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -117,7 +125,7 @@ CREATE TABLE `categories` (
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `categories_slug_unique` (`slug`)
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -127,11 +135,12 @@ CREATE TABLE `categories` (
 LOCK TABLES `categories` WRITE;
 /*!40000 ALTER TABLE `categories` DISABLE KEYS */;
 INSERT INTO `categories` VALUES
-(1,'Jaket & Outerwear','Jackets & Outerwear','jaket-outerwear','Jaket denim, hoodie, parka, dan blazer preloved.','2026-12-22 18:49:11','2026-12-22 18:49:11'),
-(2,'Sepatu & Sneakers','Shoes & Sneakers','sepatu-sneakers','Sneakers original, boots, dan loafers bekas terawat.','2026-12-22 18:49:11','2026-12-22 18:49:11'),
-(3,'Tas & Ransel','Bags & Backpacks','tas-ransel','Tote bag, sling bag, dan ransel harian.','2026-12-22 18:49:11','2026-12-22 18:49:11'),
-(4,'Atasan & Kemeja','Tops & Shirts','atasan-kemeja','Kemeja flanel, kaos vintage, dan knitwear.','2026-12-22 18:49:11','2026-12-22 18:49:11'),
-(5,'Buku & Hobi','Books & Hobbies','buku-hobi','Novel, buku desain, dan perlengkapan hobi preloved.','2026-12-22 18:49:11','2026-12-22 18:49:11');
+(1,'Jaket & Outerwear','Jackets & Outerwear','jaket-outerwear','Jaket denim, hoodie, parka, dan blazer preloved.','2026-12-22 22:18:40','2026-12-22 22:18:40'),
+(2,'Sepatu & Sneakers','Shoes & Sneakers','sepatu-sneakers','Sneakers original, boots, dan loafers bekas terawat.','2026-12-22 22:18:40','2026-12-22 22:18:40'),
+(3,'Tas & Ransel','Bags & Backpacks','tas-ransel','Tote bag, sling bag, dan ransel harian.','2026-12-22 22:18:40','2026-12-22 22:18:40'),
+(4,'Atasan & Kemeja','Tops & Shirts','atasan-kemeja','Kemeja flanel, kaos vintage, dan knitwear.','2026-12-22 22:18:40','2026-12-22 22:18:40'),
+(5,'Buku & Hobi','Books & Hobbies','buku-hobi','Novel, buku desain, dan perlengkapan hobi preloved.','2026-12-22 22:18:40','2026-12-22 22:18:40'),
+(6,'Elektronik','Electronics','elektronik','Kamera, headphone, gadget, dan perangkat elektronik preloved terawat.','2026-12-22 22:44:28','2026-12-22 22:44:28');
 /*!40000 ALTER TABLE `categories` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -158,7 +167,7 @@ CREATE TABLE `chat_messages` (
   CONSTRAINT `chat_messages_product_id_foreign` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE CASCADE,
   CONSTRAINT `chat_messages_receiver_id_foreign` FOREIGN KEY (`receiver_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
   CONSTRAINT `chat_messages_sender_id_foreign` FOREIGN KEY (`sender_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -168,8 +177,13 @@ CREATE TABLE `chat_messages` (
 LOCK TABLES `chat_messages` WRITE;
 /*!40000 ALTER TABLE `chat_messages` DISABLE KEYS */;
 INSERT INTO `chat_messages` VALUES
-(1,1,3,2,'Halo kak, jaket denimnya masih ready? Lebar dada berapa cm ya?','2026-12-22 18:49:11','2026-12-22 18:49:11','2026-12-22 18:49:11'),
-(2,1,2,3,'Halo masih ready kak! Lebar dada sekitar 55 cm, kondisi mulus banget.',NULL,'2026-12-22 18:49:11','2026-12-22 18:49:11');
+(1,1,3,2,'Halo kak, jaket denimnya masih ready? Lebar dada berapa cm ya?','2026-12-22 22:18:40','2026-12-22 22:18:40','2026-12-22 22:18:40'),
+(2,1,2,3,'Halo masih ready kak! Lebar dada sekitar 55 cm, kondisi mulus banget.',NULL,'2026-12-22 22:18:40','2026-12-22 22:18:40'),
+(3,7,4,5,'test','2026-12-22 22:45:58','2026-12-22 22:30:46','2026-12-22 22:45:58'),
+(4,7,4,5,'test','2026-12-22 22:45:58','2026-12-22 22:30:48','2026-12-22 22:45:58'),
+(5,7,4,5,'test','2026-12-22 22:45:58','2026-12-22 22:30:53','2026-12-22 22:45:58'),
+(6,8,3,4,'kondisi',NULL,'2026-12-22 22:50:58','2026-12-22 22:50:58'),
+(7,8,3,4,'kondisi',NULL,'2026-12-22 22:51:01','2026-12-22 22:51:01');
 /*!40000 ALTER TABLE `chat_messages` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -274,7 +288,7 @@ CREATE TABLE `migrations` (
   `migration` varchar(255) NOT NULL,
   `batch` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -295,7 +309,9 @@ INSERT INTO `migrations` VALUES
 (9,'2026_12_23_000006_create_orders_table',1),
 (10,'2026_12_23_000007_create_reviews_table',1),
 (11,'2026_12_23_000008_create_chat_messages_table',1),
-(12,'2026_12_23_000009_add_profile_fields_to_users_table',2);
+(12,'2026_12_23_000009_add_profile_fields_to_users_table',1),
+(13,'2026_12_23_000010_create_product_images_table',2),
+(14,'2026_12_26_000011_add_snapshot_and_cancel_meta_to_orders_table',3);
 /*!40000 ALTER TABLE `migrations` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -330,7 +346,7 @@ CREATE TABLE `offers` (
 LOCK TABLES `offers` WRITE;
 /*!40000 ALTER TABLE `offers` DISABLE KEYS */;
 INSERT INTO `offers` VALUES
-(1,1,3,340000,'Halo kak, boleh 340rb ya?','pending','2026-12-22 18:49:11','2026-12-22 18:49:11');
+(1,1,3,340000,'Halo kak, boleh 340rb ya?','accepted','2026-12-22 22:18:40','2026-12-22 22:55:56');
 /*!40000 ALTER TABLE `offers` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -349,11 +365,14 @@ CREATE TABLE `orders` (
   `seller_id` bigint(20) unsigned NOT NULL,
   `offer_id` bigint(20) unsigned DEFAULT NULL,
   `address_id` bigint(20) unsigned NOT NULL,
+  `address_snapshot` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`address_snapshot`)),
   `final_price` bigint(20) unsigned NOT NULL,
   `handover_method` enum('cod','direct_transfer') NOT NULL DEFAULT 'cod',
   `buyer_note` text DEFAULT NULL,
   `seller_note` text DEFAULT NULL,
   `status` enum('pending','in_progress','completed','cancelled') NOT NULL DEFAULT 'pending',
+  `cancelled_by` bigint(20) unsigned DEFAULT NULL,
+  `cancel_reason` text DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
@@ -363,12 +382,14 @@ CREATE TABLE `orders` (
   KEY `orders_seller_id_foreign` (`seller_id`),
   KEY `orders_offer_id_foreign` (`offer_id`),
   KEY `orders_address_id_foreign` (`address_id`),
+  KEY `orders_cancelled_by_foreign` (`cancelled_by`),
   CONSTRAINT `orders_address_id_foreign` FOREIGN KEY (`address_id`) REFERENCES `addresses` (`id`),
   CONSTRAINT `orders_buyer_id_foreign` FOREIGN KEY (`buyer_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `orders_cancelled_by_foreign` FOREIGN KEY (`cancelled_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
   CONSTRAINT `orders_offer_id_foreign` FOREIGN KEY (`offer_id`) REFERENCES `offers` (`id`) ON DELETE SET NULL,
   CONSTRAINT `orders_product_id_foreign` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE CASCADE,
   CONSTRAINT `orders_seller_id_foreign` FOREIGN KEY (`seller_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -377,6 +398,8 @@ CREATE TABLE `orders` (
 
 LOCK TABLES `orders` WRITE;
 /*!40000 ALTER TABLE `orders` DISABLE KEYS */;
+INSERT INTO `orders` VALUES
+(1,'THF-20261223-YKD7',8,3,4,NULL,1,NULL,5000000,'direct_transfer',NULL,NULL,'pending',NULL,NULL,'2026-12-22 22:53:13','2026-12-22 22:53:13');
 /*!40000 ALTER TABLE `orders` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -402,6 +425,39 @@ CREATE TABLE `password_reset_tokens` (
 LOCK TABLES `password_reset_tokens` WRITE;
 /*!40000 ALTER TABLE `password_reset_tokens` DISABLE KEYS */;
 /*!40000 ALTER TABLE `password_reset_tokens` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `product_images`
+--
+
+DROP TABLE IF EXISTS `product_images`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `product_images` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `product_id` bigint(20) unsigned NOT NULL,
+  `path` varchar(255) NOT NULL,
+  `sort_order` tinyint(3) unsigned NOT NULL DEFAULT 0,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `product_images_product_id_foreign` (`product_id`),
+  CONSTRAINT `product_images_product_id_foreign` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `product_images`
+--
+
+LOCK TABLES `product_images` WRITE;
+/*!40000 ALTER TABLE `product_images` DISABLE KEYS */;
+INSERT INTO `product_images` VALUES
+(1,8,'products/bXJtwb5OFHx5jzV5Nefp9QBST1gMyLtExK7jMhhV.jpg',0,'2026-12-22 22:45:25','2026-12-22 22:45:25'),
+(2,8,'products/dXOcBxwkF2hhJPdFVbuKvvudWAndp8UO9LKzNHQo.webp',1,'2026-12-22 22:45:25','2026-12-22 22:45:25'),
+(3,8,'products/uE1dMIRSnciDXVuWNRSxB0xLq0ecSQU670bwN9dA.png',2,'2026-12-22 22:45:25','2026-12-22 22:45:25');
+/*!40000 ALTER TABLE `product_images` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -432,7 +488,7 @@ CREATE TABLE `products` (
   KEY `products_category_id_foreign` (`category_id`),
   CONSTRAINT `products_category_id_foreign` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`),
   CONSTRAINT `products_seller_id_foreign` FOREIGN KEY (`seller_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -442,12 +498,14 @@ CREATE TABLE `products` (
 LOCK TABLES `products` WRITE;
 /*!40000 ALTER TABLE `products` DISABLE KEYS */;
 INSERT INTO `products` VALUES
-(1,2,1,'Jaket Denim Vintage Levi\'s Trucker','Levi\'s','L','A',NULL,'Jaket denim klasik warna medium wash. Baru dipakai 3 kali, kancing dan jahitan mulus seperti baru.',385000,'https://images.unsplash.com/photo-1579531936377-b29525a21d63?auto=format&fit=crop&w=800&q=80','approved','Lolos kurasi, kondisi sangat mulus.','2026-12-22 18:49:11','2026-12-22 18:49:11'),
-(2,2,2,'New Balance 574 Grey Classic','New Balance','42','B','Sedikit bekas pemakaian wajar di bagian outsole, suede masih bersih.','Sneakers harian nyaman lengkap dengan tali original. Sudah dicuci bersih sebelum disimpan.',520000,'https://images.unsplash.com/photo-1621315271772-28b1f3a5df87?auto=format&fit=crop&w=800&q=80','approved','Grade B terverifikasi, bersih dan siap pakai.','2026-12-22 18:49:11','2026-12-22 18:49:11'),
-(3,2,3,'Ransel Kanvas Fjallraven Kanken Classic','Fjallraven','16L','B','Sedikit pudar natural di lipatan sudut bawah.','Warna forest green, resleting YKK lancar, seat pad masih ada di dalam.',450000,'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=800&q=80','approved','Original dan fungsional.','2026-12-22 18:49:11','2026-12-22 18:49:11'),
-(4,3,4,'Kemeja Flanel Uniqlo Kotak Navy','Uniqlo','M','A',NULL,'Bahan katun lembut dan hangat, warna masih pekat, tidak berbulu.',145000,'https://images.unsplash.com/photo-1568982701039-8216e9bec0d0?auto=format&fit=crop&w=800&q=80','approved','Kondisi sangat baik.','2026-12-22 18:49:11','2026-12-22 18:49:11'),
-(5,3,5,'Buku Atomic Habits (Original English)','Penguin Random House','Paperback','C','Ada beberapa garis stabilo rapi di bab 1-3 dan sedikit lipatan cover.','Buku original bahasa Inggris, halaman lengkap tidak ada yang robek.',85000,'https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=800&q=80','approved','Layak baca, minus sudah dicatat jelas.','2026-12-22 18:49:11','2026-12-22 18:49:11'),
-(6,2,1,'Hoodie Carhartt Heavyweight Charcoal','Carhartt','XL','B','Tali hoodie sudah diganti dengan tali hitam polos.','Hoodie tebal cocok untuk cuaca dingin atau riding malam.',310000,'https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?auto=format&fit=crop&w=800&q=80','pending',NULL,'2026-12-22 18:49:11','2026-12-22 18:49:11');
+(1,2,1,'Jaket Denim Vintage Levi\'s Trucker','Levi\'s','L','A',NULL,'Jaket denim klasik warna medium wash. Baru dipakai 3 kali, kancing dan jahitan mulus seperti baru.',385000,'https://images.unsplash.com/photo-1579531936377-b29525a21d63?auto=format&fit=crop&w=800&q=80','approved','Lolos kurasi, kondisi sangat mulus.','2026-12-22 22:18:40','2026-12-22 22:18:40'),
+(2,2,2,'New Balance 574 Grey Classic','New Balance','42','B','Sedikit bekas pemakaian wajar di bagian outsole, suede masih bersih.','Sneakers harian nyaman lengkap dengan tali original. Sudah dicuci bersih sebelum disimpan.',520000,'https://images.unsplash.com/photo-1621315271772-28b1f3a5df87?auto=format&fit=crop&w=800&q=80','approved','Grade B terverifikasi, bersih dan siap pakai.','2026-12-22 22:18:40','2026-12-22 22:18:40'),
+(3,2,3,'Ransel Kanvas Fjallraven Kanken Classic','Fjallraven','16L','B','Sedikit pudar natural di lipatan sudut bawah.','Warna forest green, resleting YKK lancar, seat pad masih ada di dalam.',450000,'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=800&q=80','approved','Original dan fungsional.','2026-12-22 22:18:40','2026-12-22 22:18:40'),
+(4,3,4,'Kemeja Flanel Uniqlo Kotak Navy','Uniqlo','M','A',NULL,'Bahan katun lembut dan hangat, warna masih pekat, tidak berbulu.',145000,'https://images.unsplash.com/photo-1568982701039-8216e9bec0d0?auto=format&fit=crop&w=800&q=80','approved','Kondisi sangat baik.','2026-12-22 22:18:40','2026-12-22 22:18:40'),
+(5,3,5,'Buku Atomic Habits (Original English)','Penguin Random House','Paperback','C','Ada beberapa garis stabilo rapi di bab 1-3 dan sedikit lipatan cover.','Buku original bahasa Inggris, halaman lengkap tidak ada yang robek.',85000,'https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=800&q=80','approved','Layak baca, minus sudah dicatat jelas.','2026-12-22 22:18:40','2026-12-22 22:18:40'),
+(6,2,1,'Hoodie Carhartt Heavyweight Charcoal','Carhartt','XL','B','Tali hoodie sudah diganti dengan tali hitam polos.','Hoodie tebal cocok untuk cuaca dingin atau riding malam.',310000,'https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?auto=format&fit=crop&w=800&q=80','pending',NULL,'2026-12-22 22:18:40','2026-12-22 22:18:40'),
+(7,5,4,'baju item','uniqlo','M','B','robek','masih bagus',30000,'products/yNUVtEnXOLWL88TJr3i0StSAaZE3dHcbCqjhk8HX.webp','approved','Produk berhasil disetujui dan tampil di katalog.','2026-12-22 22:22:40','2026-12-22 22:26:35'),
+(8,4,6,'Laptop Polytron','Polytron','M','C','sedikit penyok','bagus',5000000,'products/bXJtwb5OFHx5jzV5Nefp9QBST1gMyLtExK7jMhhV.jpg','reserved','Produk berhasil disetujui dan tampil di katalog.','2026-12-22 22:45:25','2026-12-22 22:53:13');
 /*!40000 ALTER TABLE `products` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -513,7 +571,7 @@ CREATE TABLE `sessions` (
 LOCK TABLES `sessions` WRITE;
 /*!40000 ALTER TABLE `sessions` DISABLE KEYS */;
 INSERT INTO `sessions` VALUES
-('HEnQ0sWnMw1kFyGNfd7lVZOfNLdp2bRZXZBJrGPa',4,'127.0.0.1','Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Code/1.151.1 Chrome/150.0.7871.250 Electron/43.8.13 Safari/537.36','YTo0OntzOjY6Il90b2tlbiI7czo0MDoiS280ZWgwUVdNa1dzS096TTlLR0NjWE9KemFzTEFwcWV5RlJvTjhiYiI7czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6MzI6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9wcm9kdWN0cy8xIjtzOjU6InJvdXRlIjtzOjEzOiJwcm9kdWN0cy5zaG93Ijt9czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319czo1MDoibG9naW5fd2ViXzU5YmEzNmFkZGMyYjJmOTQwMTU4MGYwMTRjN2Y1OGVhNGUzMDk4OWQiO2k6NDt9',1797991563);
+('ViNNdDurkLiFelRHYIJ4Vy08F8j2ImMFN7DNOwft',2,'127.0.0.1','Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36','YTo0OntzOjY6Il90b2tlbiI7czo0MDoiaU1HbkFtS2ptRjhlYW1mNUc2V0NRdjVMWE5Zb1IyNnNPWHRxWFlxRSI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJuZXciO2E6MDp7fXM6Mzoib2xkIjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6MzY6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9idXkvY2hlY2tvdXQvNyI7czo1OiJyb3V0ZSI7czoxOToiYnV5ZXIuY2hlY2tvdXQuc2hvdyI7fXM6NTA6ImxvZ2luX3dlYl81OWJhMzZhZGRjMmIyZjk0MDE1ODBmMDE0YzdmNThlYTRlMzA5ODlkIjtpOjI7fQ==',1798005756);
 /*!40000 ALTER TABLE `sessions` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -541,7 +599,7 @@ CREATE TABLE `users` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `users_email_unique` (`email`),
   UNIQUE KEY `users_name_unique` (`name`)
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -551,12 +609,17 @@ CREATE TABLE `users` (
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
 INSERT INTO `users` VALUES
-(1,'admin_thriftly','admin@thriftly.test',NULL,'$2y$12$xCaou4gGsMM4HStlbXiB3ehB..0/jYfGOt6DHHyzQNV4dqUqrZjv2','admin','081200000001',NULL,NULL,NULL,NULL,'2026-12-22 18:49:10','2026-12-22 18:49:10'),
-(2,'nadia_thrift','nadia@thriftly.test',NULL,'$2y$12$5l2uvGZXoqW7x6zHxOC3iuoma.Sj7zsLdKV5ArZ6S2sJ9t7VbDEvq','member','081200000002',NULL,NULL,NULL,NULL,'2026-12-22 18:49:10','2026-12-22 18:49:10'),
-(3,'budi_s','budi@thriftly.test',NULL,'$2y$12$Hbehbg5tFqr0yp5LAt2pBOWzahafYm4qnVKmh96j50cadr.YA56qy','member','081200000003',NULL,NULL,NULL,NULL,'2026-12-22 18:49:11','2026-12-22 18:49:11'),
-(4,'syakirapz','syakira@gmail.com',NULL,'$2y$12$drwRHVE5eKrUPJfIW3nFNeqiUF684d9IMKqo.L5dRyCGkd0LMsDuq','member','081111122233333',NULL,NULL,NULL,NULL,'2026-12-22 18:50:47','2026-12-22 18:50:47');
+(1,'admin_thriftly','admin@thriftly.test',NULL,'$2y$12$JLvnFHc9yTQA.pLJ9FSQcuYb6IHrQXwwnAnABQYkj3xoJbPan9.xe','admin','081200000001',NULL,NULL,NULL,NULL,'2026-12-22 22:18:39','2026-12-22 22:18:39'),
+(2,'nadia_thrift','nadia@thriftly.test',NULL,'$2y$12$HQVbM2IamgcpIf7tE1DFFOBxA4Op43CxXwIcTiFUj9TtveHzSGxoW','member','081200000002',NULL,NULL,NULL,NULL,'2026-12-22 22:18:39','2026-12-22 22:18:39'),
+(3,'budi_s','budi@thriftly.test',NULL,'$2y$12$m4q757fCdWz/sGlwprmXAeMdHIYxVaDDGI1EGe/ym6Ot28oo3ZQjy','member','081200000003',NULL,NULL,NULL,NULL,'2026-12-22 22:18:39','2026-12-22 22:18:39'),
+(4,'akunbuyer','buyer@gmail.com',NULL,'$2y$12$OG7zA5qo4r594OuxmSLIz.tHgkxVjDRln8lHpxFl2DnD3dzRS47km','member','09008080808',NULL,NULL,NULL,NULL,'2026-12-22 22:19:38','2026-12-22 22:19:38'),
+(5,'akunseller','seller@gmail.com',NULL,'$2y$12$AHaCVRUhP5FZELRbKlyBLei6Dohc/osp4NKZfR/o0c7PVwNORjtSi','member','08080808',NULL,NULL,NULL,NULL,'2026-12-22 22:20:28','2026-12-22 22:20:28');
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
+
+--
+-- Dumping routines for database 'thriftly_db'
+--
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
@@ -567,4 +630,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-23  9:07:54
+-- Dump completed on 2026-12-26 18:17:55

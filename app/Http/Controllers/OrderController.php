@@ -26,6 +26,8 @@ class OrderController extends Controller
                 ->with('error', __('messages.product_not_available'));
         }
 
+        $product->load('images');
+
         $addresses = $request->user()
             ->addresses()
             ->orderByDesc('is_default')
@@ -61,17 +63,24 @@ class OrderController extends Controller
             ->where('user_id', $request->user()->id)
             ->firstOrFail();
 
-        $offer = $this->findAcceptedOffer($request, $product, $validated['offer_id'] ?? null);
+        $requestedOfferId = isset($validated['offer_id']) ? (int) $validated['offer_id'] : null;
 
-        $order = DB::transaction(function () use ($request, $product, $address, $offer, $validated) {
+        $result = DB::transaction(function () use ($request, $product, $address, $requestedOfferId, $validated) {
             $lockedProduct = Product::where('id', $product->id)->lockForUpdate()->firstOrFail();
 
             if ($lockedProduct->status !== 'approved') {
-                abort(409, __('messages.product_not_available'));
+                return ['error' => __('messages.product_not_available')];
+            }
+
+            $offer = $this->findAcceptedOffer($request, $lockedProduct, $requestedOfferId, true);
+
+            // If buyer explicitly submitted an accepted offer_id that was revoked/invalidated concurrently, abort cleanly
+            if ($requestedOfferId !== null && ! $offer) {
+                return ['error' => __('messages.offer_no_longer_valid')];
             }
 
             $finalPrice = $offer ? $offer->offered_price : $lockedProduct->price;
-            $orderCode = 'THF-' . now()->format('Ymd') . '-' . strtoupper(Str::random(4));
+            $orderCode = $this->generateUniqueOrderCode();
 
             $order = Order::create([
                 'order_code' => $orderCode,
@@ -80,6 +89,13 @@ class OrderController extends Controller
                 'seller_id' => $lockedProduct->seller_id,
                 'offer_id' => $offer?->id,
                 'address_id' => $address->id,
+                'address_snapshot' => [
+                    'recipient_name' => $address->recipient_name,
+                    'phone' => $address->phone,
+                    'address_line' => $address->address_line,
+                    'city' => $address->city,
+                    'postal_code' => $address->postal_code,
+                ],
                 'final_price' => $finalPrice,
                 'handover_method' => $validated['handover_method'],
                 'buyer_note' => $validated['buyer_note'] ?? null,
@@ -94,10 +110,15 @@ class OrderController extends Controller
                 ->whereDoesntHave('order')
                 ->update(['status' => 'rejected']);
 
-            return $order;
+            return ['order' => $order];
         });
 
-        return redirect()->route('buyer.orders.show', $order)
+        if (isset($result['error'])) {
+            return redirect()->route('products.show', $product)
+                ->with('error', $result['error']);
+        }
+
+        return redirect()->route('buyer.orders.show', $result['order'])
             ->with('success', __('messages.order_created'));
     }
 
@@ -105,7 +126,7 @@ class OrderController extends Controller
     {
         $orders = $request->user()
             ->orders()
-            ->with(['product', 'seller', 'review'])
+            ->with(['product.images', 'seller', 'review'])
             ->latest()
             ->paginate(10);
 
@@ -118,21 +139,35 @@ class OrderController extends Controller
             abort(403, __('messages.unauthorized_action'));
         }
 
-        $order->load(['product', 'seller', 'address', 'offer', 'review']);
+        $order->load(['product.images', 'seller', 'address', 'offer', 'review', 'cancelledBy']);
 
         return view('buyer.orders.show', compact('order'));
     }
 
     public function confirmReceived(Request $request, Order $order): RedirectResponse
     {
-        if ($order->buyer_id !== $request->user()->id || $order->status !== 'in_progress') {
+        if ($order->buyer_id !== $request->user()->id) {
             abort(403, __('messages.unauthorized_action'));
         }
 
-        DB::transaction(function () use ($order) {
-            $order->update(['status' => 'completed']);
-            $order->product->update(['status' => 'sold']);
+        $updated = DB::transaction(function () use ($order, $request) {
+            $lockedOrder = Order::where('id', $order->id)->lockForUpdate()->firstOrFail();
+
+            if ($lockedOrder->buyer_id !== $request->user()->id || $lockedOrder->status !== 'in_progress') {
+                return false;
+            }
+
+            $lockedProduct = Product::where('id', $lockedOrder->product_id)->lockForUpdate()->firstOrFail();
+
+            $lockedOrder->update(['status' => 'completed']);
+            $lockedProduct->update(['status' => 'sold']);
+
+            return true;
         });
+
+        if (! $updated) {
+            return back()->with('error', __('messages.order_status_changed'));
+        }
 
         return back()->with('success', __('messages.order_completed'));
     }
@@ -141,14 +176,39 @@ class OrderController extends Controller
     {
         $isParticipant = $order->buyer_id === $request->user()->id || $order->seller_id === $request->user()->id;
 
-        if (! $isParticipant || ! in_array($order->status, ['pending', 'in_progress'], true)) {
+        if (! $isParticipant) {
             abort(403, __('messages.unauthorized_action'));
         }
 
-        DB::transaction(function () use ($order) {
-            $order->update(['status' => 'cancelled']);
-            $order->product->update(['status' => 'approved']);
+        $validated = $request->validate([
+            'cancel_reason' => ['nullable', 'string', 'max:300'],
+        ]);
+
+        $cancelled = DB::transaction(function () use ($order, $request, $validated) {
+            $lockedOrder = Order::where('id', $order->id)->lockForUpdate()->firstOrFail();
+
+            if (! in_array($lockedOrder->status, ['pending', 'in_progress'], true)) {
+                return false;
+            }
+
+            $lockedProduct = Product::where('id', $lockedOrder->product_id)->lockForUpdate()->firstOrFail();
+
+            $lockedOrder->update([
+                'status' => 'cancelled',
+                'cancelled_by' => $request->user()->id,
+                'cancel_reason' => ! empty($validated['cancel_reason']) ? trim($validated['cancel_reason']) : null,
+            ]);
+
+            if ($lockedProduct->status === 'reserved') {
+                $lockedProduct->update(['status' => 'approved']);
+            }
+
+            return true;
         });
+
+        if (! $cancelled) {
+            return back()->with('error', __('messages.order_status_changed'));
+        }
 
         return back()->with('success', __('messages.order_cancelled'));
     }
@@ -157,16 +217,27 @@ class OrderController extends Controller
     {
         $orders = $request->user()
             ->sales()
-            ->with(['product', 'buyer', 'address'])
+            ->with(['product.images', 'buyer', 'address', 'cancelledBy'])
             ->latest()
             ->paginate(10);
 
         return view('seller.orders.index', compact('orders'));
     }
 
+    public function sellerShow(Request $request, Order $order): View
+    {
+        if ($order->seller_id !== $request->user()->id) {
+            abort(403, __('messages.unauthorized_action'));
+        }
+
+        $order->load(['product.images', 'buyer', 'address', 'offer', 'review', 'cancelledBy']);
+
+        return view('seller.orders.show', compact('order'));
+    }
+
     public function sellerConfirm(Request $request, Order $order): RedirectResponse
     {
-        if ($order->seller_id !== $request->user()->id || ! in_array($order->status, ['pending', 'in_progress'], true)) {
+        if ($order->seller_id !== $request->user()->id) {
             abort(403, __('messages.unauthorized_action'));
         }
 
@@ -174,10 +245,24 @@ class OrderController extends Controller
             'seller_note' => ['nullable', 'string', 'max:400'],
         ]);
 
-        $order->update([
-            'seller_note' => $validated['seller_note'] ?? $order->seller_note,
-            'status' => 'in_progress',
-        ]);
+        $updated = DB::transaction(function () use ($order, $validated) {
+            $lockedOrder = Order::where('id', $order->id)->lockForUpdate()->firstOrFail();
+
+            if (! in_array($lockedOrder->status, ['pending', 'in_progress'], true)) {
+                return false;
+            }
+
+            $lockedOrder->update([
+                'seller_note' => $validated['seller_note'] ?? $lockedOrder->seller_note,
+                'status' => 'in_progress',
+            ]);
+
+            return true;
+        });
+
+        if (! $updated) {
+            return back()->with('error', __('messages.order_status_changed'));
+        }
 
         return back()->with('success', __('messages.order_in_progress_saved'));
     }
@@ -186,7 +271,7 @@ class OrderController extends Controller
     {
         $status = $request->query('status', 'all');
 
-        $query = Order::with(['product', 'buyer', 'seller'])->latest();
+        $query = Order::with(['product.images', 'buyer', 'seller', 'cancelledBy'])->latest();
 
         if (in_array($status, ['pending', 'in_progress', 'completed', 'cancelled'], true)) {
             $query->where('status', $status);
@@ -203,7 +288,7 @@ class OrderController extends Controller
         return view('admin.orders.index', compact('orders', 'status', 'counts', 'totalCount'));
     }
 
-    protected function findAcceptedOffer(Request $request, Product $product, ?int $offerId = null): ?Offer
+    protected function findAcceptedOffer(Request $request, Product $product, ?int $offerId = null, bool $forUpdate = false): ?Offer
     {
         $query = Offer::where('product_id', $product->id)
             ->where('buyer_id', $request->user()->id)
@@ -214,6 +299,19 @@ class OrderController extends Controller
             $query->where('id', $offerId);
         }
 
+        if ($forUpdate) {
+            $query->lockForUpdate();
+        }
+
         return $query->latest()->first();
+    }
+
+    protected function generateUniqueOrderCode(): string
+    {
+        do {
+            $code = 'THF-' . now()->format('Ymd') . '-' . strtoupper(Str::random(4));
+        } while (Order::where('order_code', $code)->exists());
+
+        return $code;
     }
 }

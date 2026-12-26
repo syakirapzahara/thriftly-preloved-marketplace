@@ -33,16 +33,32 @@
                         <td><span class="badge {{ $offer->statusBadgeClass() }}">{{ __('messages.offer_status_' . $offer->status) }}</span></td>
                         <td class="text-end">
                             @if($offer->status === 'pending' && $offer->product->status === 'approved')
-                                <form action="{{ route('seller.offers.accept', $offer) }}" method="POST" class="d-inline">
+                                <form action="{{ route('seller.offers.accept', $offer) }}" method="POST" class="d-inline"
+                                      data-confirm="true"
+                                      data-confirm-title="{{ __('messages.accept_offer') }}"
+                                      data-confirm-message="{{ __('messages.confirm_accept_offer') }}"
+                                      data-confirm-btn="{{ __('messages.accept_offer') }}"
+                                      data-confirm-variant="success">
                                     @csrf
                                     <button type="submit" class="btn btn-sm btn-success rounded-pill">{{ __('messages.accept_offer') }}</button>
                                 </form>
-                                <form action="{{ route('seller.offers.reject', $offer) }}" method="POST" class="d-inline">
+                                <form action="{{ route('seller.offers.reject', $offer) }}" method="POST" class="d-inline"
+                                      data-confirm="true"
+                                      data-confirm-title="{{ __('messages.reject_offer') }}"
+                                      data-confirm-message="{{ __('messages.confirm_reject_offer') }}"
+                                      data-confirm-btn="{{ __('messages.reject_offer') }}"
+                                      data-confirm-variant="danger">
                                     @csrf
                                     <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">{{ __('messages.reject_offer') }}</button>
                                 </form>
                             @elseif($offer->status === 'accepted' && ! $offer->order)
-                                <form action="{{ route('seller.offers.revoke', $offer) }}" method="POST" class="d-inline" onsubmit="return confirm('{{ __('messages.confirm_delete') }}')">
+                                <form action="{{ route('seller.offers.revoke', $offer) }}" method="POST" class="d-inline"
+                                      data-confirm="true"
+                                      data-confirm-title="{{ __('messages.revoke_offer') }}"
+                                      data-confirm-message="{{ __('messages.confirm_revoke_offer') }}"
+                                      data-confirm-btn="{{ __('messages.revoke_offer') }}"
+                                      data-confirm-variant="danger"
+                                      data-confirm-check="true">
                                     @csrf
                                     <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">{{ __('messages.revoke_offer') }}</button>
                                 </form>

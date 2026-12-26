@@ -55,7 +55,12 @@
                         </td>
                         <td style="min-width: 240px;">
                             @if(in_array($product->status, ['pending', 'rejected']))
-                                <form action="{{ route('admin.curation.approve', $product) }}" method="POST" class="mb-2">
+                                <form action="{{ route('admin.curation.approve', $product) }}" method="POST" class="mb-2"
+                                      data-confirm="true"
+                                      data-confirm-title="{{ __('messages.approve') }} {{ __('messages.product') }}"
+                                      data-confirm-message="{{ __('messages.confirm_approve_curation') }}"
+                                      data-confirm-btn="{{ __('messages.approve') }}"
+                                      data-confirm-variant="success">
                                     @csrf
                                     <div class="input-group input-group-sm">
                                         <input type="text" name="curation_note" class="form-control" placeholder="{{ __('messages.curation_note') }}">
@@ -64,7 +69,13 @@
                                 </form>
                             @endif
                             @if(in_array($product->status, ['pending', 'approved']))
-                                <form action="{{ route('admin.curation.reject', $product) }}" method="POST">
+                                <form action="{{ route('admin.curation.reject', $product) }}" method="POST"
+                                      data-confirm="true"
+                                      data-confirm-title="{{ __('messages.reject') }} {{ __('messages.product') }}"
+                                      data-confirm-message="{{ __('messages.confirm_reject_curation') }}"
+                                      data-confirm-btn="{{ __('messages.reject') }}"
+                                      data-confirm-variant="danger"
+                                      data-confirm-check="true">
                                     @csrf
                                     <div class="input-group input-group-sm">
                                         <input type="text" name="curation_note" class="form-control" placeholder="{{ __('messages.curation_note') }}" required>

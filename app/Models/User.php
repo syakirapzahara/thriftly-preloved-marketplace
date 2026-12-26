@@ -15,12 +15,13 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
-        'role',
         'phone',
         'bio',
         'avatar',
         'banner',
     ];
+
+    protected ?int $cachedUnreadCount = null;
 
     protected $hidden = [
         'password',
@@ -100,9 +101,18 @@ class User extends Authenticatable
 
     public function unreadMessagesCount(): int
     {
-        return ChatMessage::where('receiver_id', $this->id)
+        if ($this->cachedUnreadCount !== null) {
+            return $this->cachedUnreadCount;
+        }
+
+        return $this->cachedUnreadCount = ChatMessage::where('receiver_id', $this->id)
             ->whereNull('read_at')
             ->count();
+    }
+
+    public function forgetUnreadMessagesCache(): void
+    {
+        $this->cachedUnreadCount = null;
     }
 
     public function avatarUrl(): string

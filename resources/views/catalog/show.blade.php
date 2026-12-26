@@ -15,12 +15,48 @@
     <div class="card-body p-4">
         <div class="row g-4">
             <div class="col-md-5">
-                <div class="position-relative">
-                    <img src="{{ $product->imageUrl() }}" alt="{{ $product->title }}" class="product-detail-img border">
-                    <span class="badge {{ $product->gradeBadgeClass() }} position-absolute top-0 start-0 m-3 fs-6 shadow-sm">
-                        <i class="bi bi-patch-check-fill me-1"></i>{{ __('messages.grade_short_' . $product->condition_grade) }}
-                    </span>
-                </div>
+                @php $gallery = $product->allImageUrls(); @endphp
+                @if(count($gallery) > 1)
+                    <div id="productCarousel" class="carousel slide mb-2" data-bs-ride="false">
+                        <div class="carousel-inner rounded-3 border">
+                            @foreach($gallery as $idx => $imgUrl)
+                                <div class="carousel-item {{ $idx === 0 ? 'active' : '' }}">
+                                    <img src="{{ $imgUrl }}" alt="{{ $product->title }} #{{ $idx + 1 }}" class="product-detail-img d-block w-100" style="border-radius: 0;">
+                                </div>
+                            @endforeach
+                        </div>
+                        <button class="carousel-control-prev" type="button" data-bs-target="#productCarousel" data-bs-slide="prev">
+                            <span class="carousel-control-prev-icon bg-dark rounded-circle p-2" aria-hidden="true"></span>
+                            <span class="visually-hidden">Previous</span>
+                        </button>
+                        <button class="carousel-control-next" type="button" data-bs-target="#productCarousel" data-bs-slide="next">
+                            <span class="carousel-control-next-icon bg-dark rounded-circle p-2" aria-hidden="true"></span>
+                            <span class="visually-hidden">Next</span>
+                        </button>
+                        <span class="badge {{ $product->gradeBadgeClass() }} position-absolute top-0 start-0 m-3 fs-6 shadow-sm" style="z-index: 3;">
+                            <i class="bi bi-patch-check-fill me-1"></i>{{ __('messages.grade_short_' . $product->condition_grade) }}
+                        </span>
+                        <span class="badge badge-overlay-dark position-absolute bottom-0 end-0 m-3" style="z-index: 3;">
+                            <i class="bi bi-images me-1"></i>{{ count($gallery) }}
+                        </span>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach($gallery as $idx => $imgUrl)
+                            <img src="{{ $imgUrl }}" alt="Thumb {{ $idx + 1 }}"
+                                 class="gallery-thumb {{ $idx === 0 ? 'active' : '' }}"
+                                 data-bs-target="#productCarousel" data-bs-slide-to="{{ $idx }}"
+                                 onclick="document.querySelectorAll('.gallery-thumb').forEach(t => t.classList.remove('active')); this.classList.add('active');">
+                        @endforeach
+                    </div>
+                @else
+                    <div class="position-relative">
+                        <img src="{{ $gallery[0] }}" alt="{{ $product->title }}" class="product-detail-img border">
+                        <span class="badge {{ $product->gradeBadgeClass() }} position-absolute top-0 start-0 m-3 fs-6 shadow-sm">
+                            <i class="bi bi-patch-check-fill me-1"></i>{{ __('messages.grade_short_' . $product->condition_grade) }}
+                        </span>
+                    </div>
+                @endif
             </div>
 
             <div class="col-md-7 d-flex flex-column">

@@ -15,12 +15,22 @@ class Order extends Model
         'seller_id',
         'offer_id',
         'address_id',
+        'address_snapshot',
         'final_price',
         'handover_method',
         'buyer_note',
         'seller_note',
         'status',
+        'cancelled_by',
+        'cancel_reason',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'address_snapshot' => 'array',
+        ];
+    }
 
     public function product(): BelongsTo
     {
@@ -50,6 +60,39 @@ class Order extends Model
     public function review(): HasOne
     {
         return $this->hasOne(Review::class);
+    }
+
+    public function cancelledBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'cancelled_by');
+    }
+
+    /**
+     * Return immutable address snapshot captured at checkout, with fallback to live relation for legacy rows.
+     *
+     * @return array{recipient_name: string, phone: string, address_line: string, city: string, postal_code: string}
+     */
+    public function shippingSnapshot(): array
+    {
+        if (is_array($this->address_snapshot) && ! empty($this->address_snapshot['address_line'])) {
+            return [
+                'recipient_name' => (string) ($this->address_snapshot['recipient_name'] ?? ''),
+                'phone' => (string) ($this->address_snapshot['phone'] ?? ''),
+                'address_line' => (string) ($this->address_snapshot['address_line'] ?? ''),
+                'city' => (string) ($this->address_snapshot['city'] ?? ''),
+                'postal_code' => (string) ($this->address_snapshot['postal_code'] ?? ''),
+            ];
+        }
+
+        $addr = $this->address;
+
+        return [
+            'recipient_name' => (string) ($addr?->recipient_name ?? '-'),
+            'phone' => (string) ($addr?->phone ?? '-'),
+            'address_line' => (string) ($addr?->address_line ?? '-'),
+            'city' => (string) ($addr?->city ?? ''),
+            'postal_code' => (string) ($addr?->postal_code ?? ''),
+        ];
     }
 
     public function statusBadgeClass(): string

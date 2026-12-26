@@ -18,7 +18,7 @@ class CatalogController extends Controller
             'products' => fn ($q) => $q->where('status', 'approved'),
         ])->orderBy('name_id')->get();
 
-        $featuredProducts = Product::with(['category', 'seller'])
+        $featuredProducts = Product::with(['category', 'seller', 'images'])
             ->where('status', 'approved')
             ->latest()
             ->take(4)
@@ -37,7 +37,8 @@ class CatalogController extends Controller
     {
         $categories = Category::orderBy('name_id')->get();
 
-        $query = Product::with(['category', 'seller'])
+        $query = Product::with(['category', 'seller', 'images'])
+            ->withCount('images')
             ->where('status', 'approved')
             ->latest();
 
@@ -71,7 +72,7 @@ class CatalogController extends Controller
             }
         }
 
-        $product->load(['category', 'seller', 'reviews.buyer']);
+        $product->load(['category', 'seller', 'images']);
 
         $acceptedOffer = null;
         $pendingOffer = null;

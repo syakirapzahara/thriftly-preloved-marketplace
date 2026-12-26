@@ -25,13 +25,18 @@
             </thead>
             <tbody>
                 @forelse($orders as $order)
+                    @php $addr = $order->shippingSnapshot(); @endphp
                     <tr>
-                        <td><code>{{ $order->order_code }}</code></td>
+                        <td>
+                            <a href="{{ route('seller.orders.show', $order) }}" class="text-decoration-none">
+                                <code>{{ $order->order_code }}</code>
+                            </a>
+                        </td>
                         <td class="fw-semibold">{{ $order->product->title }}</td>
                         <td class="small">
-                            <strong>{{ $order->buyer->name }}</strong> ({{ $order->address->phone }})<br>
+                            <strong>{{ '@' . $order->buyer->name }}</strong> ({{ $addr['phone'] }})<br>
                             <span class="badge bg-light text-dark border my-1">{{ __('messages.method_' . $order->handover_method) }}</span><br>
-                            {{ $order->address->address_line }}, {{ $order->address->city }} {{ $order->address->postal_code }}
+                            {{ $addr['address_line'] }}, {{ $addr['city'] }} {{ $addr['postal_code'] }}
                             @if($order->buyer_note)
                                 <div class="text-muted mt-1"><em>"{{ $order->buyer_note }}"</em></div>
                             @endif
@@ -42,8 +47,14 @@
                             @if($order->seller_note)
                                 <div class="small text-muted mt-1">{{ $order->seller_note }}</div>
                             @endif
+                            @if($order->status === 'cancelled' && $order->cancelledBy)
+                                <div class="small text-danger mt-1">{{ __('messages.cancelled_by_label') }}: {{ '@' . $order->cancelledBy->name }}</div>
+                            @endif
                         </td>
                         <td style="min-width: 260px;">
+                            <a href="{{ route('seller.orders.show', $order) }}" class="btn btn-sm btn-outline-secondary rounded-pill mb-2 w-100">
+                                <i class="bi bi-eye me-1"></i>{{ __('messages.view_detail') }}
+                            </a>
                             <a href="{{ route('chat.show', ['product' => $order->product_id, 'user' => $order->buyer_id]) }}" class="btn btn-sm btn-success rounded-pill mb-2 w-100">
                                 <i class="bi bi-chat-dots-fill me-1"></i>{{ __('messages.open_inapp_chat') }}
                             </a>
@@ -57,7 +68,12 @@
                             @endif
 
                             @if(in_array($order->status, ['pending', 'in_progress']))
-                                <form action="{{ route('seller.orders.confirm', $order) }}" method="POST" class="mb-2">
+                                <form action="{{ route('seller.orders.confirm', $order) }}" method="POST" class="mb-2"
+                                      data-confirm="true"
+                                      data-confirm-title="{{ __('messages.confirm_process_order') }}"
+                                      data-confirm-message="{{ __('messages.confirm_seller_process') }}"
+                                      data-confirm-btn="{{ __('messages.confirm_process_order') }}"
+                                      data-confirm-variant="success">
                                     @csrf
                                     <div class="input-group input-group-sm">
                                         <input type="text" name="seller_note" value="{{ $order->seller_note }}" class="form-control"
@@ -65,7 +81,13 @@
                                         <button type="submit" class="btn btn-success">{{ __('messages.confirm_process_order') }}</button>
                                     </div>
                                 </form>
-                                <form action="{{ route('seller.orders.cancel', $order) }}" method="POST" onsubmit="return confirm('{{ __('messages.confirm_delete') }}')">
+                                <form action="{{ route('seller.orders.cancel', $order) }}" method="POST"
+                                      data-confirm="true"
+                                      data-confirm-title="{{ __('messages.cancel_order') }}"
+                                      data-confirm-message="{{ __('messages.confirm_cancel_order') }}"
+                                      data-confirm-btn="{{ __('messages.cancel_order') }}"
+                                      data-confirm-variant="danger"
+                                      data-confirm-check="true">
                                     @csrf
                                     <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill w-100">{{ __('messages.cancel_order') }}</button>
                                 </form>

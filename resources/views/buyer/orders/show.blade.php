@@ -64,10 +64,11 @@
                     <span class="badge bg-light text-dark border ms-1">{{ __('messages.method_' . $order->handover_method) }}</span>
                 </p>
 
+                @php $addr = $order->shippingSnapshot(); @endphp
                 <p class="mb-2 small">
                     <strong><i class="bi bi-geo-alt text-success me-1"></i>{{ __('messages.shipping_address') }}:</strong><br>
-                    {{ $order->address->recipient_name }} ({{ $order->address->phone }})<br>
-                    {{ $order->address->address_line }}, {{ $order->address->city }} {{ $order->address->postal_code }}
+                    {{ $addr['recipient_name'] }} ({{ $addr['phone'] }})<br>
+                    {{ $addr['address_line'] }}, {{ $addr['city'] }} {{ $addr['postal_code'] }}
                 </p>
 
                 @if($order->buyer_note)
@@ -77,8 +78,18 @@
                 @endif
 
                 @if($order->seller_note)
-                    <div class="alert alert-soft-success py-2 mb-0 small">
+                    <div class="alert alert-soft-success py-2 mb-2 small">
                         <strong><i class="bi bi-chat-left-text me-1"></i>{{ __('messages.seller_note') }}:</strong> {{ $order->seller_note }}
+                    </div>
+                @endif
+
+                @if($order->status === 'cancelled')
+                    <div class="alert alert-danger border-0 py-2 mb-0 small">
+                        <strong><i class="bi bi-x-circle me-1"></i>{{ __('messages.cancelled_by_label') }}:</strong>
+                        {{ $order->cancelledBy ? '@' . $order->cancelledBy->name : '-' }}
+                        @if($order->cancel_reason)
+                            <div class="mt-1">{{ $order->cancel_reason }}</div>
+                        @endif
                     </div>
                 @endif
             </div>
@@ -88,7 +99,13 @@
             <div class="card shadow-sm border-success mb-3">
                 <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
                     <span class="small fw-semibold"><i class="bi bi-check2-circle text-success me-1"></i>{{ __('messages.order_status_in_progress') }}</span>
-                    <form action="{{ route('buyer.orders.confirm-received', $order) }}" method="POST">
+                    <form action="{{ route('buyer.orders.confirm-received', $order) }}" method="POST"
+                          data-confirm="true"
+                          data-confirm-title="{{ __('messages.confirm_received') }}"
+                          data-confirm-message="{{ __('messages.confirm_complete_order') }}"
+                          data-confirm-btn="{{ __('messages.confirm_received') }}"
+                          data-confirm-variant="success"
+                          data-confirm-check="true">
                         @csrf
                         <button type="submit" class="btn btn-success rounded-pill px-4">
                             <i class="bi bi-check-circle-fill me-1"></i>{{ __('messages.confirm_received') }}
@@ -99,12 +116,27 @@
         @endif
 
         @if(in_array($order->status, ['pending', 'in_progress']))
-            <form action="{{ route('buyer.orders.cancel', $order) }}" method="POST" onsubmit="return confirm('{{ __('messages.confirm_delete') }}')" class="mb-3">
-                @csrf
-                <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">
-                    <i class="bi bi-x-circle me-1"></i>{{ __('messages.cancel_order') }}
-                </button>
-            </form>
+            <div class="card shadow-sm mb-3">
+                <div class="card-body py-3">
+                    <form action="{{ route('buyer.orders.cancel', $order) }}" method="POST"
+                          data-confirm="true"
+                          data-confirm-title="{{ __('messages.cancel_order') }}"
+                          data-confirm-message="{{ __('messages.confirm_cancel_order') }}"
+                          data-confirm-btn="{{ __('messages.cancel_order') }}"
+                          data-confirm-variant="danger"
+                          data-confirm-check="true">
+                        @csrf
+                        <label for="cancel_reason" class="form-label small fw-semibold text-muted mb-1">{{ __('messages.cancel_reason_label') }}</label>
+                        <div class="input-group input-group-sm">
+                            <input type="text" name="cancel_reason" id="cancel_reason" class="form-control"
+                                   placeholder="{{ __('messages.cancel_reason_placeholder') }}">
+                            <button type="submit" class="btn btn-outline-danger">
+                                <i class="bi bi-x-circle me-1"></i>{{ __('messages.cancel_order') }}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
         @endif
 
         @if($order->status === 'completed' && ! $order->review)

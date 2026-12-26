@@ -34,7 +34,12 @@
                         </div>
                     </div>
                 @else
-                    <form action="{{ route('buyer.checkout.store', $product) }}" method="POST">
+                    <form action="{{ route('buyer.checkout.store', $product) }}" method="POST"
+                          data-confirm="true"
+                          data-confirm-title="{{ __('messages.confirm_order') }}"
+                          data-confirm-message="{{ __('messages.confirm_submit_proposal') }}"
+                          data-confirm-btn="{{ __('messages.confirm_order') }}"
+                          data-confirm-variant="success">
                         @csrf
                         @if($offer)
                             <input type="hidden" name="offer_id" value="{{ $offer->id }}">

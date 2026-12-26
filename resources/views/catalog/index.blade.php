@@ -90,6 +90,11 @@
                         <span class="badge {{ $product->gradeBadgeClass() }} position-absolute top-0 start-0 m-2 shadow-sm">
                             {{ __('messages.grade_short_' . $product->condition_grade) }}
                         </span>
+                        @if(($product->images_count ?? 0) > 1)
+                            <span class="badge badge-overlay-dark position-absolute top-0 end-0 m-2">
+                                <i class="bi bi-images me-1"></i>{{ $product->images_count }}
+                            </span>
+                        @endif
                         <span class="badge badge-overlay-dark position-absolute bottom-0 end-0 m-2">
                             {{ $product->size }}
                         </span>

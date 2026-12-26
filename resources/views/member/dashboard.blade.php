@@ -50,7 +50,7 @@
                 <a href="{{ route('seller.products.index') }}" class="kpi-tile">
                     <div class="small text-muted">{{ __('messages.my_products') }}</div>
                     <div class="fs-5 fw-bold mt-1">{{ $stats['my_products'] }}
-                        <span class="fw-normal text-muted" style="font-size: 0.75rem;">({{ $stats['approved_products'] }} aktif)</span>
+                        <span class="fw-normal text-muted" style="font-size: 0.75rem;">({{ $stats['approved_products'] }} {{ __('messages.stat_active_suffix') }})</span>
                     </div>
                 </a>
             </div>
@@ -58,7 +58,7 @@
                 <a href="{{ route('seller.offers.index') }}" class="kpi-tile">
                     <div class="small text-muted">{{ __('messages.incoming_offers') }}</div>
                     <div class="fs-5 fw-bold mt-1">{{ $stats['incoming_offers'] }}
-                        <span class="fw-normal text-muted" style="font-size: 0.75rem;">pending</span>
+                        <span class="fw-normal text-muted" style="font-size: 0.75rem;">{{ __('messages.stat_pending_suffix') }}</span>
                     </div>
                 </a>
             </div>
@@ -66,7 +66,7 @@
                 <a href="{{ route('buyer.orders.index') }}" class="kpi-tile">
                     <div class="small text-muted">{{ __('messages.my_orders') }}</div>
                     <div class="fs-5 fw-bold mt-1">{{ $stats['my_orders'] }}
-                        <span class="fw-normal text-muted" style="font-size: 0.75rem;">({{ $stats['incoming_orders'] }} jual)</span>
+                        <span class="fw-normal text-muted" style="font-size: 0.75rem;">({{ $stats['incoming_orders'] }} {{ __('messages.stat_selling_suffix') }})</span>
                     </div>
                 </a>
             </div>
@@ -74,7 +74,7 @@
                 <a href="{{ route('chat.index') }}" class="kpi-tile">
                     <div class="small text-muted">{{ __('messages.chat_inbox') }}</div>
                     <div class="fs-5 fw-bold mt-1">{{ $stats['unread_messages'] }}
-                        <span class="fw-normal text-muted" style="font-size: 0.75rem;">belum dibaca</span>
+                        <span class="fw-normal text-muted" style="font-size: 0.75rem;">{{ __('messages.stat_unread_suffix') }}</span>
                     </div>
                 </a>
             </div>
@@ -210,13 +210,23 @@
                                     </div>
                                     <div class="flex-shrink-0 d-flex align-items-center gap-1">
                                         @if($offer->status === 'pending' && $offer->product->status === 'approved')
-                                            <form action="{{ route('seller.offers.accept', $offer) }}" method="POST">
+                                            <form action="{{ route('seller.offers.accept', $offer) }}" method="POST"
+                                                  data-confirm="true"
+                                                  data-confirm-title="{{ __('messages.accept_offer') }}"
+                                                  data-confirm-message="{{ __('messages.confirm_accept_offer') }}"
+                                                  data-confirm-btn="{{ __('messages.accept_offer') }}"
+                                                  data-confirm-variant="success">
                                                 @csrf
                                                 <button type="submit" class="btn btn-sm btn-success rounded-pill px-2" title="{{ __('messages.accept_offer') }}">
                                                     <i class="bi bi-check-lg"></i>
                                                 </button>
                                             </form>
-                                            <form action="{{ route('seller.offers.reject', $offer) }}" method="POST">
+                                            <form action="{{ route('seller.offers.reject', $offer) }}" method="POST"
+                                                  data-confirm="true"
+                                                  data-confirm-title="{{ __('messages.reject_offer') }}"
+                                                  data-confirm-message="{{ __('messages.confirm_reject_offer') }}"
+                                                  data-confirm-btn="{{ __('messages.reject_offer') }}"
+                                                  data-confirm-variant="danger">
                                                 @csrf
                                                 <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-2" title="{{ __('messages.reject_offer') }}">
                                                     <i class="bi bi-x-lg"></i>
@@ -239,12 +249,12 @@
                         <div class="list-group list-group-flush border rounded-3">
                             @forelse($recentSales as $order)
                                 <div class="list-group-item py-2 px-3 d-flex justify-content-between align-items-center gap-2">
-                                    <div class="overflow-hidden">
+                                    <a href="{{ route('seller.orders.show', $order) }}" class="overflow-hidden text-decoration-none text-dark flex-grow-1">
                                         <div class="fw-semibold text-truncate small">{{ $order->product->title }}</div>
                                         <div class="small text-muted">
                                             <code>{{ $order->order_code }}</code> &middot; {{ '@' . $order->buyer->name }} &middot; <strong class="text-success">{{ $order->formattedPrice() }}</strong>
                                         </div>
-                                    </div>
+                                    </a>
                                     <div class="flex-shrink-0 d-flex align-items-center gap-1">
                                         <span class="badge {{ $order->statusBadgeClass() }}">{{ __('messages.order_status_' . $order->status) }}</span>
                                         <a href="{{ route('chat.show', ['product' => $order->product_id, 'user' => $order->buyer_id]) }}"

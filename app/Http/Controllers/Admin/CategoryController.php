@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class CategoryController extends Controller
@@ -26,12 +28,12 @@ class CategoryController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'name_id' => ['required', 'string', 'max:100'],
-            'name_en' => ['required', 'string', 'max:100'],
+            'name_id' => ['required', 'string', 'max:100', 'unique:categories,name_id'],
+            'name_en' => ['required', 'string', 'max:100', 'unique:categories,name_en'],
             'description' => ['nullable', 'string', 'max:500'],
         ]);
 
-        $slug = Str::slug($validated['name_id']);
+        $slug = Str::slug($validated['name_id']) ?: 'category';
         $baseSlug = $slug;
         $counter = 1;
         while (Category::where('slug', $slug)->exists()) {
@@ -57,22 +59,15 @@ class CategoryController extends Controller
     public function update(Request $request, Category $category): RedirectResponse
     {
         $validated = $request->validate([
-            'name_id' => ['required', 'string', 'max:100'],
-            'name_en' => ['required', 'string', 'max:100'],
+            'name_id' => ['required', 'string', 'max:100', Rule::unique('categories', 'name_id')->ignore($category->id)],
+            'name_en' => ['required', 'string', 'max:100', Rule::unique('categories', 'name_en')->ignore($category->id)],
             'description' => ['nullable', 'string', 'max:500'],
         ]);
 
-        $slug = Str::slug($validated['name_id']);
-        $baseSlug = $slug;
-        $counter = 1;
-        while (Category::where('slug', $slug)->where('id', '!=', $category->id)->exists()) {
-            $slug = $baseSlug . '-' . $counter++;
-        }
-
+        // Preserve existing slug so shared/bookmarked category URLs remain valid
         $category->update([
             'name_id' => $validated['name_id'],
             'name_en' => $validated['name_en'],
-            'slug' => $slug,
             'description' => $validated['description'] ?? null,
         ]);
 
@@ -82,11 +77,21 @@ class CategoryController extends Controller
 
     public function destroy(Category $category): RedirectResponse
     {
-        if ($category->products()->exists()) {
+        $deleted = DB::transaction(function () use ($category) {
+            $lockedCategory = Category::where('id', $category->id)->lockForUpdate()->firstOrFail();
+
+            if ($lockedCategory->products()->exists()) {
+                return false;
+            }
+
+            $lockedCategory->delete();
+
+            return true;
+        });
+
+        if (! $deleted) {
             return back()->with('error', __('messages.category_has_products'));
         }
-
-        $category->delete();
 
         return redirect()->route('admin.categories.index')
             ->with('success', __('messages.category_deleted'));

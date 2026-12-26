@@ -27,7 +27,7 @@
                     <div class="d-flex justify-content-between align-items-center">
                         <div class="small text-muted text-truncate pe-2">
                             @if($conv->latest_message->sender_id === auth()->id())
-                                <span class="text-success fw-semibold">Anda:</span>
+                                <span class="text-success fw-semibold">{{ __('messages.chat_you_prefix') }}</span>
                             @endif
                             {{ $conv->latest_message->body }}
                         </div>

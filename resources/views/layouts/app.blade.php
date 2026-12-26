@@ -120,7 +120,12 @@
                             </li>
                             <li><hr class="dropdown-divider"></li>
                             <li>
-                                <form action="{{ route('logout') }}" method="POST">
+                                <form action="{{ route('logout') }}" method="POST"
+                                      data-confirm="true"
+                                      data-confirm-title="{{ __('messages.logout') }}"
+                                      data-confirm-message="{{ __('messages.confirm_logout') }}"
+                                      data-confirm-btn="{{ __('messages.logout') }}"
+                                      data-confirm-variant="danger">
                                     @csrf
                                     <button type="submit" class="dropdown-item small text-danger">
                                         <i class="bi bi-box-arrow-right me-2"></i>{{ __('messages.logout') }}
@@ -167,6 +172,38 @@
     @yield('content')
 </main>
 
+{{-- Centralized Two-Step Verification Modal --}}
+<div class="modal fade" id="confirmActionModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header border-bottom bg-white">
+                <h6 class="modal-title fw-bold d-flex align-items-center gap-2 mb-0">
+                    <i id="confirmModalIcon" class="bi bi-shield-check text-success"></i>
+                    <span id="confirmModalTitle">{{ __('messages.confirm_modal_title') }}</span>
+                </h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body py-3">
+                <p id="confirmModalMessage" class="small text-secondary mb-0"></p>
+                <div id="confirmCheckWrap" class="form-check mt-3 pt-2 border-top d-none">
+                    <input class="form-check-input" type="checkbox" id="confirmStepCheckbox">
+                    <label class="form-check-label small fw-semibold text-dark" for="confirmStepCheckbox">
+                        {{ __('messages.confirm_step_check') }}
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer border-0 bg-light py-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" data-bs-dismiss="modal">
+                    {{ __('messages.cancel') }}
+                </button>
+                <button type="button" id="confirmModalProceedBtn" class="btn btn-sm btn-success rounded-pill px-4 fw-semibold">
+                    {{ __('messages.confirm_proceed') }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <footer class="bg-white border-top py-3 mt-auto">
     <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2 text-muted small">
         <div>
@@ -177,6 +214,71 @@
 </footer>
 
 <script src="{{ asset('bootstrap-5.0.2-dist/js/bootstrap.bundle.min.js') }}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const modalEl = document.getElementById('confirmActionModal');
+    if (!modalEl) return;
+
+    const modal = new bootstrap.Modal(modalEl);
+    const titleEl = document.getElementById('confirmModalTitle');
+    const msgEl = document.getElementById('confirmModalMessage');
+    const iconEl = document.getElementById('confirmModalIcon');
+    const checkWrap = document.getElementById('confirmCheckWrap');
+    const checkbox = document.getElementById('confirmStepCheckbox');
+    const proceedBtn = document.getElementById('confirmModalProceedBtn');
+
+    let pendingForm = null;
+
+    document.addEventListener('submit', function (e) {
+        const form = e.target;
+        if (!form.matches('form[data-confirm="true"]')) return;
+        if (form.dataset.confirmed === 'true') return;
+
+        if (!form.checkValidity()) {
+            e.preventDefault();
+            form.reportValidity();
+            return;
+        }
+
+        e.preventDefault();
+        pendingForm = form;
+
+        const variant = form.dataset.confirmVariant || 'success';
+        const requiresCheck = form.dataset.confirmCheck === 'true';
+
+        titleEl.textContent = form.dataset.confirmTitle || @json(__('messages.confirm_modal_title'));
+        msgEl.textContent = form.dataset.confirmMessage || @json(__('messages.confirm_delete'));
+        proceedBtn.textContent = form.dataset.confirmBtn || @json(__('messages.confirm_proceed'));
+
+        proceedBtn.className = 'btn btn-sm rounded-pill px-4 fw-semibold btn-' + variant;
+        iconEl.className = variant === 'danger'
+            ? 'bi bi-exclamation-triangle-fill text-danger'
+            : (variant === 'warning' ? 'bi bi-exclamation-circle-fill text-warning' : 'bi bi-shield-check text-success');
+
+        checkbox.checked = false;
+        if (requiresCheck) {
+            checkWrap.classList.remove('d-none');
+            proceedBtn.disabled = true;
+        } else {
+            checkWrap.classList.add('d-none');
+            proceedBtn.disabled = false;
+        }
+
+        modal.show();
+    });
+
+    checkbox.addEventListener('change', function () {
+        proceedBtn.disabled = !checkbox.checked;
+    });
+
+    proceedBtn.addEventListener('click', function () {
+        if (!pendingForm) return;
+        pendingForm.dataset.confirmed = 'true';
+        modal.hide();
+        pendingForm.submit();
+    });
+});
+</script>
 @stack('scripts')
 </body>
 </html>

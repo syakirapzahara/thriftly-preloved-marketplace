@@ -31,7 +31,7 @@
                     <div>
                         <div class="text-muted small">{{ __('messages.pending_curation') }}</div>
                         <div class="fs-4 fw-bold lh-1 my-1">{{ $stats['pending_curation'] }}</div>
-                        <div class="text-muted" style="font-size: 0.72rem;">Perlu ditinjau</div>
+                        <div class="text-muted" style="font-size: 0.72rem;">{{ __('messages.admin_stat_review_needed') }}</div>
                     </div>
                 </div>
                 <i class="bi bi-chevron-right stat-arrow"></i>
@@ -47,7 +47,7 @@
                     <div>
                         <div class="text-muted small">{{ __('messages.total_orders') }}</div>
                         <div class="fs-4 fw-bold lh-1 my-1">{{ $stats['total_orders'] }}</div>
-                        <div class="text-muted" style="font-size: 0.72rem;">{{ $stats['active_orders'] }} berlangsung</div>
+                        <div class="text-muted" style="font-size: 0.72rem;">{{ __('messages.admin_stat_ongoing', ['count' => $stats['active_orders']]) }}</div>
                     </div>
                 </div>
                 <i class="bi bi-chevron-right stat-arrow"></i>
@@ -63,7 +63,7 @@
                     <div>
                         <div class="text-muted small">{{ __('messages.total_products') }}</div>
                         <div class="fs-4 fw-bold lh-1 my-1">{{ $stats['total_products'] }}</div>
-                        <div class="text-muted" style="font-size: 0.72rem;">{{ $stats['approved_products'] }} di katalog</div>
+                        <div class="text-muted" style="font-size: 0.72rem;">{{ __('messages.admin_stat_in_catalog', ['count' => $stats['approved_products']]) }}</div>
                     </div>
                 </div>
                 <i class="bi bi-chevron-right stat-arrow"></i>
@@ -79,7 +79,7 @@
                     <div>
                         <div class="text-muted small">{{ __('messages.total_categories') }}</div>
                         <div class="fs-4 fw-bold lh-1 my-1">{{ $stats['total_categories'] }}</div>
-                        <div class="text-muted" style="font-size: 0.72rem;">ID &amp; EN aktif</div>
+                        <div class="text-muted" style="font-size: 0.72rem;">{{ __('messages.admin_stat_bilingual') }}</div>
                     </div>
                 </div>
                 <i class="bi bi-chevron-right stat-arrow"></i>
@@ -109,7 +109,12 @@
                             </div>
                         </div>
                         <div class="flex-shrink-0 d-flex gap-1">
-                            <form action="{{ route('admin.curation.approve', $p) }}" method="POST">
+                            <form action="{{ route('admin.curation.approve', $p) }}" method="POST"
+                                  data-confirm="true"
+                                  data-confirm-title="{{ __('messages.approve') }} {{ __('messages.product') }}"
+                                  data-confirm-message="{{ __('messages.confirm_approve_curation') }}"
+                                  data-confirm-btn="{{ __('messages.approve') }}"
+                                  data-confirm-variant="success">
                                 @csrf
                                 <button type="submit" class="btn btn-sm btn-success rounded-pill px-3" title="{{ __('messages.approve') }}">
                                     <i class="bi bi-check-lg"></i>

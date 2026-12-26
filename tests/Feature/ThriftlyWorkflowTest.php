@@ -10,6 +10,7 @@ use App\Models\Product;
 use App\Models\Review;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -237,7 +238,7 @@ class ThriftlyWorkflowTest extends TestCase
             'description' => 'Updated desc',
         ])->assertRedirect('/admin/categories');
 
-        // 2. Member (Nadia) CRUD Product + Admin Curation
+        // 2. Member (Nadia) CRUD Product with Multiple Photos + Admin Curation
         $this->actingAs($nadia)->post('/sell/products', [
             'category_id' => $category->id,
             'title' => 'Jam Tangan Casio Vintage',
@@ -247,14 +248,20 @@ class ThriftlyWorkflowTest extends TestCase
             'defect_notes' => 'Gores halus di clasp.',
             'description' => 'Masih nyala normal, baterai baru.',
             'price' => 250000,
+            'images' => [
+                UploadedFile::fake()->create('front.jpg', 100, 'image/jpeg'),
+                UploadedFile::fake()->create('back.jpg', 100, 'image/jpeg'),
+                UploadedFile::fake()->create('clasp.jpg', 100, 'image/jpeg'),
+            ],
         ])->assertRedirect('/sell/products');
 
         $product = Product::where('title', 'Jam Tangan Casio Vintage')->firstOrFail();
         $this->assertEquals('pending', $product->status);
+        $this->assertCount(3, $product->images);
+        $this->assertCount(3, $product->allImageUrls());
 
-        $this->actingAs($admin)->post("/admin/curation/{$product->id}/approve", [
-            'curation_note' => 'Terverifikasi bagus',
-        ])->assertRedirect();
+        // Quick approve without sending curation_note must succeed
+        $this->actingAs($admin)->post("/admin/curation/{$product->id}/approve")->assertRedirect();
 
         $product->refresh();
         $this->assertEquals('approved', $product->status);
@@ -335,5 +342,177 @@ class ThriftlyWorkflowTest extends TestCase
         ])->assertRedirect('/buy/reviews');
 
         $this->assertEquals('Penjual ramah dan terpercaya!', $review->fresh()->comment);
+    }
+
+    public function test_chat_blocks_unapproved_and_rejected_products(): void
+    {
+        $this->seed();
+
+        $nadia = User::where('email', 'nadia@thriftly.test')->firstOrFail();
+        $budi = User::where('email', 'budi@thriftly.test')->firstOrFail();
+        $pendingProduct = Product::where('seller_id', $nadia->id)->where('status', 'pending')->firstOrFail();
+
+        $this->actingAs($budi)
+            ->get("/messages/{$pendingProduct->id}/{$nadia->id}")
+            ->assertForbidden();
+
+        $this->actingAs($budi)
+            ->post("/messages/{$pendingProduct->id}/{$nadia->id}", [
+                'body' => 'Trying to chat on pending product',
+            ])
+            ->assertForbidden();
+    }
+
+    public function test_price_change_invalidates_active_offers_and_revoked_offer_checkout_fails_cleanly(): void
+    {
+        $this->seed();
+
+        $nadia = User::where('email', 'nadia@thriftly.test')->firstOrFail();
+        $budi = User::where('email', 'budi@thriftly.test')->firstOrFail();
+        $address = $budi->addresses()->firstOrFail();
+
+        $product = Product::where('seller_id', $nadia->id)
+            ->where('status', 'approved')
+            ->whereDoesntHave('offers', fn ($q) => $q->where('buyer_id', $budi->id))
+            ->firstOrFail();
+
+        $offerPrice = (int) round($product->price * 0.8);
+        $this->actingAs($budi)->post("/buy/products/{$product->id}/offers", [
+            'offered_price' => $offerPrice,
+        ])->assertRedirect('/buy/offers');
+
+        $offer = Offer::where('product_id', $product->id)->where('buyer_id', $budi->id)->firstOrFail();
+        $this->actingAs($nadia)->post("/sell/offers/{$offer->id}/accept")->assertRedirect();
+        $this->assertEquals('accepted', $offer->fresh()->status);
+
+        // Seller changes ONLY price -> stays approved, but active offer MUST be rejected
+        $this->actingAs($nadia)->put("/sell/products/{$product->id}", [
+            'category_id' => $product->category_id,
+            'title' => $product->title,
+            'brand' => $product->brand,
+            'size' => $product->size,
+            'condition_grade' => $product->condition_grade,
+            'defect_notes' => $product->defect_notes,
+            'description' => $product->description,
+            'price' => $product->price - 50000,
+        ])->assertRedirect('/sell/products');
+
+        $this->assertEquals('approved', $product->fresh()->status);
+        $this->assertEquals('rejected', $offer->fresh()->status);
+
+        // Attempting checkout with the invalidated offer_id redirects cleanly with error
+        $this->actingAs($budi)->post("/buy/checkout/{$product->id}", [
+            'address_id' => $address->id,
+            'offer_id' => $offer->id,
+            'handover_method' => 'cod',
+        ])->assertRedirect("/products/{$product->id}")
+            ->assertSessionHas('error');
+    }
+
+    public function test_order_address_snapshot_is_immutable_and_seller_detail_and_cancel_audit_work(): void
+    {
+        $this->seed();
+
+        $nadia = User::where('email', 'nadia@thriftly.test')->firstOrFail();
+        $budi = User::where('email', 'budi@thriftly.test')->firstOrFail();
+        $address = $budi->addresses()->firstOrFail();
+        $originalLine = $address->address_line;
+
+        $product = Product::where('seller_id', $nadia->id)->where('status', 'approved')->firstOrFail();
+
+        $this->actingAs($budi)->post("/buy/checkout/{$product->id}", [
+            'address_id' => $address->id,
+            'handover_method' => 'cod',
+            'buyer_note' => 'COD sore',
+        ])->assertRedirect();
+
+        $order = Order::where('product_id', $product->id)->firstOrFail();
+
+        // Buyer edits saved address later -> historical order snapshot MUST stay unchanged
+        $this->actingAs($budi)->put("/buy/addresses/{$address->id}", [
+            'recipient_name' => $address->recipient_name,
+            'phone' => $address->phone,
+            'address_line' => 'Jl. Baru Pindah No. 999',
+            'city' => 'Surabaya',
+            'postal_code' => '60111',
+            'is_default' => 0, // Unchecking default on only address must keep it default!
+        ])->assertRedirect('/buy/addresses');
+
+        $this->assertTrue((bool) $address->fresh()->is_default);
+        $this->assertEquals($originalLine, $order->fresh()->shippingSnapshot()['address_line']);
+
+        // Seller can view dedicated seller order detail page
+        $this->actingAs($nadia)
+            ->get("/sell/orders/{$order->id}")
+            ->assertOk()
+            ->assertSee($order->order_code)
+            ->assertSee($originalLine);
+
+        // Seller cancels with reason -> audit columns recorded & product restored to approved
+        $this->actingAs($nadia)->post("/sell/orders/{$order->id}/cancel", [
+            'cancel_reason' => 'Jadwal COD bentrok',
+        ])->assertRedirect();
+
+        $order->refresh();
+        $this->assertEquals('cancelled', $order->status);
+        $this->assertEquals($nadia->id, $order->cancelled_by);
+        $this->assertEquals('Jadwal COD bentrok', $order->cancel_reason);
+        $this->assertEquals('approved', $product->fresh()->status);
+    }
+
+    public function test_security_role_guard_case_insensitive_username_max_images_and_slug_stability(): void
+    {
+        Storage::fake('public');
+        $this->seed();
+
+        // 1. User mass-assignment cannot set role
+        $massUser = new User([
+            'name' => 'test_guard',
+            'email' => 'guard@thriftly.test',
+            'password' => 'password',
+            'role' => 'admin',
+        ]);
+        $this->assertNull($massUser->role);
+
+        // 2. Case-insensitive duplicate username fails validation cleanly (no 500 error)
+        $this->post('/register', [
+            'name' => 'NADIA_THRIFT',
+            'email' => 'dup@thriftly.test',
+            'phone' => '081200009999',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ])->assertSessionHasErrors('name');
+
+        // 3. Category update preserves existing slug
+        $admin = User::where('email', 'admin@thriftly.test')->firstOrFail();
+        $category = Category::where('slug', 'jaket-outerwear')->firstOrFail();
+        $this->actingAs($admin)->put("/admin/categories/{$category->id}", [
+            'name_id' => 'Jaket & Mantel',
+            'name_en' => 'Jackets & Coats',
+            'description' => 'Updated',
+        ])->assertRedirect('/admin/categories');
+        $this->assertEquals('jaket-outerwear', $category->fresh()->slug);
+
+        // 4. Exceeding 5 photos total on product update returns validation error instead of silent drop
+        $nadia = User::where('email', 'nadia@thriftly.test')->firstOrFail();
+        $product = Product::where('seller_id', $nadia->id)->where('status', 'approved')->firstOrFail();
+
+        $this->actingAs($nadia)->put("/sell/products/{$product->id}", [
+            'category_id' => $product->category_id,
+            'title' => $product->title,
+            'brand' => $product->brand,
+            'size' => $product->size,
+            'condition_grade' => $product->condition_grade,
+            'defect_notes' => $product->defect_notes,
+            'description' => $product->description,
+            'price' => $product->price,
+            'images' => [
+                UploadedFile::fake()->create('p1.jpg', 50, 'image/jpeg'),
+                UploadedFile::fake()->create('p2.jpg', 50, 'image/jpeg'),
+                UploadedFile::fake()->create('p3.jpg', 50, 'image/jpeg'),
+                UploadedFile::fake()->create('p4.jpg', 50, 'image/jpeg'),
+                UploadedFile::fake()->create('p5.jpg', 50, 'image/jpeg'),
+            ],
+        ])->assertSessionHasErrors('images');
     }
 }

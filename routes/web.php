@@ -33,9 +33,9 @@ Route::get('/products/{product}', [CatalogController::class, 'show'])->name('pro
 // Guest Auth Routes
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('login.post');
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-    Route::post('/register', [AuthController::class, 'register'])->name('register.post');
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1')->name('register.post');
 });
 
 // Logout & Profile
@@ -72,7 +72,7 @@ Route::middleware(['auth', 'role:member'])->group(function () {
     // In-App Chat (Ask Seller / Coordinate Deal)
     Route::get('/messages', [ChatController::class, 'index'])->name('chat.index');
     Route::get('/messages/{product}/{user}', [ChatController::class, 'show'])->name('chat.show');
-    Route::post('/messages/{product}/{user}', [ChatController::class, 'store'])->name('chat.store');
+    Route::post('/messages/{product}/{user}', [ChatController::class, 'store'])->middleware('throttle:30,1')->name('chat.store');
 
     // Selling Area
     Route::prefix('sell')->name('seller.')->group(function () {
@@ -87,6 +87,7 @@ Route::middleware(['auth', 'role:member'])->group(function () {
 
         // Incoming Orders (Direct Deal Confirmation & Cancel)
         Route::get('/orders', [OrderController::class, 'sellerIndex'])->name('orders.index');
+        Route::get('/orders/{order}', [OrderController::class, 'sellerShow'])->name('orders.show');
         Route::post('/orders/{order}/confirm', [OrderController::class, 'sellerConfirm'])->name('orders.confirm');
         Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
     });
@@ -98,7 +99,7 @@ Route::middleware(['auth', 'role:member'])->group(function () {
 
         // CRUD 4: Offers (Nego Saya)
         Route::get('/offers', [OfferController::class, 'buyerIndex'])->name('offers.index');
-        Route::post('/products/{product}/offers', [OfferController::class, 'store'])->name('offers.store');
+        Route::post('/products/{product}/offers', [OfferController::class, 'store'])->middleware('throttle:20,1')->name('offers.store');
         Route::get('/offers/{offer}/edit', [OfferController::class, 'edit'])->name('offers.edit');
         Route::put('/offers/{offer}', [OfferController::class, 'update'])->name('offers.update');
         Route::delete('/offers/{offer}', [OfferController::class, 'destroy'])->name('offers.destroy');

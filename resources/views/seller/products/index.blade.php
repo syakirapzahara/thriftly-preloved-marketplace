@@ -47,7 +47,13 @@
                         <td class="text-end">
                             @if(! in_array($product->status, ['reserved', 'sold']))
                                 <a href="{{ route('seller.products.edit', $product) }}" class="btn btn-sm btn-outline-warning rounded-pill">{{ __('messages.edit') }}</a>
-                                <form action="{{ route('seller.products.destroy', $product) }}" method="POST" class="d-inline" onsubmit="return confirm('{{ __('messages.confirm_delete') }}')">
+                                <form action="{{ route('seller.products.destroy', $product) }}" method="POST" class="d-inline"
+                                      data-confirm="true"
+                                      data-confirm-title="{{ __('messages.delete') }} {{ __('messages.product') }}"
+                                      data-confirm-message="{{ __('messages.confirm_delete_product') }}"
+                                      data-confirm-btn="{{ __('messages.delete') }}"
+                                      data-confirm-variant="danger"
+                                      data-confirm-check="true">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">{{ __('messages.delete') }}</button>

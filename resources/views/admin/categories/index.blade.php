@@ -29,7 +29,13 @@
                         <td><span class="badge bg-light text-dark border">{{ $category->products_count }}</span></td>
                         <td class="text-end">
                             <a href="{{ route('admin.categories.edit', $category) }}" class="btn btn-sm btn-outline-warning">{{ __('messages.edit') }}</a>
-                            <form action="{{ route('admin.categories.destroy', $category) }}" method="POST" class="d-inline" onsubmit="return confirm('{{ __('messages.confirm_delete') }}')">
+                            <form action="{{ route('admin.categories.destroy', $category) }}" method="POST" class="d-inline"
+                                  data-confirm="true"
+                                  data-confirm-title="{{ __('messages.delete') }} {{ __('messages.category') }}"
+                                  data-confirm-message="{{ __('messages.confirm_delete_category') }}"
+                                  data-confirm-btn="{{ __('messages.delete') }}"
+                                  data-confirm-variant="danger"
+                                  data-confirm-check="true">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn btn-sm btn-outline-danger">{{ __('messages.delete') }}</button>

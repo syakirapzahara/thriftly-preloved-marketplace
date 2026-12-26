@@ -173,9 +173,10 @@
   <p><strong>Curated Preloved &amp; Thrift Marketplace</strong> — Platform perantara jual-beli barang bekas terkurasi dengan transparansi Grade Kondisi (A/B/C), fitur Nego, Chat In-App, dan Proposal Pemesanan.</p>
   <div class="pill-row">
     <span class="pill">Laravel 12 MVC</span>
-    <span class="pill">MySQL (8 Tabel)</span>
+    <span class="pill">MySQL (9 Tabel Inti)</span>
     <span class="pill">Bootstrap 5 Responsive</span>
     <span class="pill">Dual-Role (Carousell Style)</span>
+    <span class="pill">Two-Step Verification</span>
     <span class="pill">Bilingual ID / EN</span>
     <span class="pill">No Livewire / No Filament</span>
   </div>
@@ -202,12 +203,12 @@
     <tr>
       <td><strong>Guest</strong></td>
       <td>Publik / <code>guest</code></td>
-      <td>Menjelajah katalog produk lolos kurasi, cari &amp; filter (kategori/grade), melihat detail produk &amp; ulasan penjual, ganti bahasa (<code>ID/EN</code>), Login &amp; Register (username unik).</td>
+      <td>Mengakses <strong>Landing Page</strong>, menjelajah katalog produk lolos kurasi, cari &amp; filter (6 kategori termasuk Elektronik &amp; Grade A/B/C), melihat galeri multi-foto produk &amp; ulasan penjual, ganti bahasa (<code>ID/EN</code>), Login &amp; Register (username unik + proteksi <code>throttle</code>).</td>
     </tr>
     <tr>
       <td><strong>Member</strong></td>
       <td><code>auth</code>, <code>role:member</code></td>
-      <td><strong>Dual-role (Jual &amp; Beli):</strong> CRUD Produk, kelola Nego Masuk, konfirmasi Proposal Pesanan Masuk, CRUD Alamat, CRUD Nego, kirim Proposal Pemesanan, In-App Chat, CRUD Ulasan Penjual, dan Edit Profil (PFP &amp; Header Banner). Diblokir dari membeli/menawar barang sendiri serta area Admin (<code>403</code>).</td>
+      <td><strong>Dual-role (Jual &amp; Beli):</strong> CRUD Produk (hingga 5 foto per produk), kelola Nego Masuk, konfirmasi &amp; lihat detail Proposal Pesanan Masuk, CRUD Alamat, CRUD Nego, kirim Proposal Pemesanan, In-App Chat, CRUD Ulasan Penjual, dan Edit Profil (PFP &amp; Header Banner). Diblokir dari membeli/menawar barang sendiri serta area Admin (<code>403</code>).</td>
     </tr>
     <tr>
       <td><strong>Admin</strong></td>
@@ -223,18 +224,18 @@
     <tr><th>No</th><th>Modul</th><th>Operasi &amp; Aturan Bisnis Kunci</th></tr>
   </thead>
   <tbody>
-    <tr><td>1</td><td><strong>CRUD Kategori</strong> (Admin)</td><td>Tambah, baca, ubah, hapus kategori dengan nama dua bahasa (<code>name_id</code> &amp; <code>name_en</code>). Kategori yang masih memiliki produk tidak dapat dihapus.</td></tr>
-    <tr><td>2</td><td><strong>CRUD Produk Preloved</strong> (Member)</td><td>Upload foto lokal atau URL Unsplash (live preview), Grade Kondisi A/B/C (<strong>Grade C wajib isi detail minus</strong>), harga minimal Rp 10.000. Produk baru masuk kurasi Admin; perubahan detail pada produk <code>approved</code> memicu kurasi ulang otomatis.</td></tr>
-    <tr><td>3</td><td><strong>CRUD Alamat</strong> (Member)</td><td>Kelola alamat serah terima/pengiriman &amp; alamat utama. Alamat yang terikat riwayat pesanan terlindungi dari penghapusan.</td></tr>
-    <tr><td>4</td><td><strong>CRUD Penawaran Nego</strong> (Member)</td><td>Modal nego dengan chip diskon cepat (<code>-10%/-15%/-20%</code>), aturan <strong>anti-lowball minimal 50%</strong> dari harga asli, ubah/batal nego, terima/tolak/cabut deal oleh penjual.</td></tr>
+    <tr><td>1</td><td><strong>CRUD Kategori</strong> (Admin)</td><td>Tambah, baca, ubah, hapus kategori dengan nama dua bahasa unik (<code>name_id</code> &amp; <code>name_en</code>), termasuk kategori <em>Elektronik</em>. Slug dipertahankan saat edit dan kategori yang masih memiliki produk tidak dapat dihapus.</td></tr>
+    <tr><td>2</td><td><strong>CRUD Produk Preloved</strong> (Member)</td><td>Upload <strong>multi-foto hingga 5 gambar</strong> (kumulatif) atau URL gambar dengan live preview, Grade Kondisi A/B/C (<strong>Grade C wajib isi detail minus</strong>), harga minimal Rp 10.000. Produk baru masuk kurasi Admin; perubahan detail memicu kurasi ulang dan perubahan harga otomatis membatalkan nego lama yang tidak relevan.</td></tr>
+    <tr><td>3</td><td><strong>CRUD Alamat</strong> (Member)</td><td>Kelola alamat serah terima/pengiriman &amp; penjagaan otomatis minimal 1 alamat utama. Alamat yang terikat riwayat pesanan terlindungi, dan setiap pesanan menyimpan <code>address_snapshot</code> permanen.</td></tr>
+    <tr><td>4</td><td><strong>CRUD Penawaran Nego</strong> (Member)</td><td>Modal nego dengan chip diskon cepat (<code>-10%/-15%/-20%</code>), aturan <strong>anti-lowball minimal 50%</strong> dari harga asli, ubah/batal nego, terima/tolak/cabut deal dengan penguncian transaksi atomik.</td></tr>
     <tr><td>5</td><td><strong>CRUD Ulasan Penjual</strong> (Member &amp; Admin)</td><td>Pembeli memberi rating bintang (1–5) &amp; ulasan setelah transaksi selesai; tampil pada halaman produk lain milik penjual tersebut (karena barang preloved bersifat 1-of-1).</td></tr>
-    <tr><td>★</td><td><strong>Transaksi Proposal Pemesanan</strong></td><td>Pengajuan pemesanan tanpa pembayaran di aplikasi (pilihan <strong>COD</strong> atau <strong>Transfer Langsung</strong>), otomatis menerapkan harga deal bila nego diterima, mengunci stok atomik (<code>DB::transaction</code> + <code>lockForUpdate</code>), alur <code>pending → in_progress → completed</code> (atau <code>cancelled</code>).</td></tr>
-    <tr><td>★</td><td><strong>In-App Chat &amp; Lokalisasi ID/EN</strong></td><td>Chat langsung antar pembeli &amp; penjual per produk lengkap dengan badge belum dibaca di navbar, serta middleware <code>SetLocale</code> (terjemahan UI, kategori, dan pesan validasi).</td></tr>
+    <tr><td>★</td><td><strong>Transaksi Proposal Pemesanan</strong></td><td>Pengajuan pemesanan tanpa pembayaran di aplikasi (<strong>COD</strong> / <strong>Transfer Langsung</strong>), otomatis menerapkan harga deal bila nego valid, mengunci stok &amp; status secara atomik (<code>DB::transaction</code> + <code>lockForUpdate</code>), halaman detail lengkap untuk pembeli &amp; penjual, audit pembatalan (<code>cancelled_by</code> &amp; <code>cancel_reason</code>), serta alur <code>pending → in_progress → completed</code> (atau <code>cancelled</code>).</td></tr>
+    <tr><td>★</td><td><strong>In-App Chat, Two-Step Verification &amp; Lokalisasi ID/EN</strong></td><td>Chat langsung antar pengguna per produk (via <code>ChatService</code> teroptimasi, diblokir untuk produk belum lulus kurasi), <strong>Modal Two-Step Verification</strong> pada seluruh aksi penting/destruktif, proteksi <code>throttle</code>, serta middleware <code>SetLocale</code> untuk bahasa Indonesia &amp; Inggris penuh.</td></tr>
   </tbody>
 </table>
 
-<h3>2.3 Struktur Database MySQL (8 Tabel Inti)</h3>
-<p><code>users</code> (username unik, role, phone, bio, avatar, banner) · <code>categories</code> (bilingual) · <code>products</code> (grade, minus, status kurasi) · <code>addresses</code> · <code>offers</code> · <code>orders</code> (handover method, catatan, status) · <code>reviews</code> · <code>chat_messages</code>.</p>
+<h3>2.3 Struktur Database MySQL (9 Tabel Inti)</h3>
+<p><code>users</code> (username unik, role non-mass-assignable, phone, bio, avatar, banner) · <code>categories</code> (6 kategori bilingual) · <code>products</code> (grade, minus, status kurasi) · <code>product_images</code> (galeri multi-foto hingga 5 gambar) · <code>addresses</code> · <code>offers</code> · <code>orders</code> (<code>address_snapshot</code>, handover method, catatan, audit pembatalan, status) · <code>reviews</code> · <code>chat_messages</code>.</p>
 
 <div class="page-break"></div>
 
@@ -346,7 +347,7 @@ php artisan storage:link</pre>
 
 <h2>6. Verifikasi Teknis &amp; Evaluasi Pengguna</h2>
 <div class="note-box">
-  <strong>Hasil Pengujian Otomatis (PHPUnit):</strong> <code>9 tests, 88 assertions — PASS 100%</code> (mencakup lokalisasi ID/EN, proteksi middleware antar role, proteksi beli barang sendiri, wajib minus Grade C, kurasi ulang saat edit, anti-lowball 50%, registrasi username, In-App Chat, edit profil, serta seluruh siklus 5 CRUD dan transaksi pemesanan).
+  <strong>Hasil Pengujian Otomatis (PHPUnit):</strong> <code>13 tests, 128 assertions — PASS 100%</code> (mencakup lokalisasi ID/EN, proteksi middleware antar role, proteksi beli barang sendiri, wajib minus Grade C, kurasi ulang &amp; invalidasi nego saat edit harga, anti-lowball 50%, proteksi chat produk belum kurasi, snapshot alamat order permanen, halaman detail &amp; audit pembatalan pesanan, proteksi mass-assignment role, batas maksimal 5 foto, registrasi username case-insensitive, serta seluruh siklus 5 CRUD dan transaksi pemesanan).
 </div>
 
 <h3>Rekap Feedback Uji Coba Target Pengguna</h3>
