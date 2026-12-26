@@ -1,6 +1,9 @@
 {
     "version": 2,
     "framework": null,
+    "installCommand": "echo 'Composer dependencies handled by vercel-php'",
+    "buildCommand": "echo 'Skipping Vite build (using local Bootstrap 5.0.2 assets)'",
+    "outputDirectory": "public",
     "functions": {
         "api/index.php": {
             "runtime": "vercel-php@0.7.3"
@@ -8,24 +11,24 @@
     },
     "routes": [
         {
-            "src": "/bootstrap-5.0.2-dist/(.*)",
-            "dest": "/public/bootstrap-5.0.2-dist/$1"
+            "src": "/bootstrap-5\\.0\\.2-dist/(.*)",
+            "dest": "/bootstrap-5.0.2-dist/$1"
         },
         {
             "src": "/css/(.*)",
-            "dest": "/public/css/$1"
+            "dest": "/css/$1"
         },
         {
             "src": "/images/(.*)",
-            "dest": "/public/images/$1"
+            "dest": "/images/$1"
         },
         {
             "src": "/favicon.ico",
-            "dest": "/public/favicon.ico"
+            "dest": "/favicon.ico"
         },
         {
             "src": "/robots.txt",
-            "dest": "/public/robots.txt"
+            "dest": "/robots.txt"
         },
         {
             "src": "/(.*)",
@@ -44,6 +47,8 @@
         "APP_ROUTES_CACHE": "/tmp/bootstrap/cache/routes.php",
         "APP_SERVICES_CACHE": "/tmp/bootstrap/cache/services.php",
         "VIEW_COMPILED_PATH": "/tmp/storage/framework/views",
+        "DB_CONNECTION": "sqlite",
+        "DB_DATABASE": "/tmp/database.sqlite",
         "CACHE_STORE": "array",
         "SESSION_DRIVER": "cookie",
         "QUEUE_CONNECTION": "sync",
