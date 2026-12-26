@@ -3,15 +3,21 @@
 @section('title', __('messages.categories'))
 
 @section('content')
+<a href="{{ route('admin.dashboard') }}" class="page-back-link">
+    <i class="bi bi-arrow-left"></i>{{ __('messages.dashboard') }}
+</a>
+
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h4 class="mb-0">{{ __('messages.categories') }}</h4>
-    <a href="{{ route('admin.categories.create') }}" class="btn btn-sm btn-success">+ {{ __('messages.add_category') }}</a>
+    <h4 class="fw-bold mb-0">{{ __('messages.categories') }}</h4>
+    <a href="{{ route('admin.categories.create') }}" class="btn btn-sm btn-success px-3">
+        <i class="bi bi-plus-lg me-1"></i>{{ __('messages.add_category') }}
+    </a>
 </div>
 
-<div class="card shadow-sm">
+<div class="card">
     <div class="table-responsive">
         <table class="table table-hover mb-0 align-middle">
-            <thead class="table-light">
+            <thead>
                 <tr>
                     <th>#</th>
                     <th>{{ __('messages.category_name_id') }}</th>
@@ -23,12 +29,12 @@
             <tbody>
                 @forelse($categories as $category)
                     <tr>
-                        <td>{{ $categories->firstItem() + $loop->index }}</td>
+                        <td class="text-muted small">{{ $categories->firstItem() + $loop->index }}</td>
                         <td class="fw-semibold">{{ $category->name_id }}</td>
-                        <td>{{ $category->name_en }}</td>
-                        <td><span class="badge bg-light text-dark border">{{ $category->products_count }}</span></td>
-                        <td class="text-end">
-                            <a href="{{ route('admin.categories.edit', $category) }}" class="btn btn-sm btn-outline-warning">{{ __('messages.edit') }}</a>
+                        <td class="text-secondary">{{ $category->name_en }}</td>
+                        <td><span class="badge badge-soft-neutral">{{ $category->products_count }}</span></td>
+                        <td class="text-end text-nowrap">
+                            <a href="{{ route('admin.categories.edit', $category) }}" class="btn btn-sm btn-outline-secondary me-1">{{ __('messages.edit') }}</a>
                             <form action="{{ route('admin.categories.destroy', $category) }}" method="POST" class="d-inline"
                                   data-confirm="true"
                                   data-confirm-title="{{ __('messages.delete') }} {{ __('messages.category') }}"
@@ -43,7 +49,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" class="text-center text-muted py-4">{{ __('messages.no_data') }}</td></tr>
+                    <tr><td colspan="5" class="text-center text-muted py-4 small">{{ __('messages.no_data') }}</td></tr>
                 @endforelse
             </tbody>
         </table>

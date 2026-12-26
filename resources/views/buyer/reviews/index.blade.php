@@ -3,12 +3,16 @@
 @section('title', __('messages.my_reviews'))
 
 @section('content')
-<h4 class="mb-3">{{ __('messages.my_reviews') }}</h4>
+<a href="{{ route('member.dashboard') }}" class="page-back-link">
+    <i class="bi bi-arrow-left"></i>{{ __('messages.dashboard') }}
+</a>
 
-<div class="card shadow-sm">
+<h4 class="fw-bold mb-3">{{ __('messages.my_reviews') }}</h4>
+
+<div class="card">
     <div class="table-responsive">
         <table class="table table-hover mb-0 align-middle">
-            <thead class="table-light">
+            <thead>
                 <tr>
                     <th>{{ __('messages.product') }}</th>
                     <th>{{ __('messages.rating') }}</th>
@@ -23,10 +27,10 @@
                             <div class="fw-semibold">{{ $review->product->title }}</div>
                             <small class="text-muted"><code>{{ $review->order->order_code }}</code></small>
                         </td>
-                        <td><span class="badge bg-warning text-dark">{{ $review->rating }} / 5</span></td>
-                        <td>{{ $review->comment }}</td>
-                        <td class="text-end">
-                            <a href="{{ route('buyer.reviews.edit', $review) }}" class="btn btn-sm btn-outline-warning">{{ __('messages.edit') }}</a>
+                        <td><span class="badge badge-soft-warning">{{ $review->rating }} / 5</span></td>
+                        <td class="small text-secondary">{{ $review->comment }}</td>
+                        <td class="text-end text-nowrap">
+                            <a href="{{ route('buyer.reviews.edit', $review) }}" class="btn btn-sm btn-outline-secondary me-1">{{ __('messages.edit') }}</a>
                             <form action="{{ route('buyer.reviews.destroy', $review) }}" method="POST" class="d-inline"
                                   data-confirm="true"
                                   data-confirm-title="{{ __('messages.delete') }}"
@@ -41,7 +45,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="4" class="text-center text-muted py-4">{{ __('messages.no_data') }}</td></tr>
+                    <tr><td colspan="4" class="text-center text-muted py-4 small">{{ __('messages.no_data') }}</td></tr>
                 @endforelse
             </tbody>
         </table>

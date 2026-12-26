@@ -98,11 +98,11 @@ class Order extends Model
     public function statusBadgeClass(): string
     {
         return match ($this->status) {
-            'pending' => 'bg-warning text-dark',
-            'in_progress' => 'bg-primary',
-            'completed' => 'bg-success',
-            'cancelled' => 'bg-danger',
-            default => 'bg-secondary',
+            'pending' => 'badge-soft-warning',
+            'in_progress' => 'badge-soft-info',
+            'completed' => 'badge-soft-success',
+            'cancelled' => 'badge-soft-danger',
+            default => 'badge-soft-neutral',
         };
     }
 

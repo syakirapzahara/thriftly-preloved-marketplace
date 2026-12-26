@@ -31,10 +31,10 @@
             </div>
 
             <div class="d-flex flex-wrap gap-2 pb-1">
-                <a href="{{ route('profile.edit') }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                <a href="{{ route('profile.edit') }}" class="btn btn-sm btn-outline-secondary px-3">
                     <i class="bi bi-sliders me-1"></i>{{ __('messages.edit_profile') }}
                 </a>
-                <a href="{{ route('seller.products.create') }}" class="btn btn-sm btn-success rounded-pill px-3 fw-semibold">
+                <a href="{{ route('seller.products.create') }}" class="btn btn-sm btn-success px-3">
                     <i class="bi bi-plus-lg me-1"></i>{{ __('messages.sell_item') }}
                 </a>
             </div>

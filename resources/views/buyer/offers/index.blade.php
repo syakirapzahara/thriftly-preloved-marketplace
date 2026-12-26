@@ -3,12 +3,16 @@
 @section('title', __('messages.my_offers'))
 
 @section('content')
+<a href="{{ route('member.dashboard') }}" class="page-back-link">
+    <i class="bi bi-arrow-left"></i>{{ __('messages.dashboard') }}
+</a>
+
 <h4 class="fw-bold mb-3">{{ __('messages.my_offers') }}</h4>
 
-<div class="card shadow-sm">
+<div class="card">
     <div class="table-responsive">
         <table class="table table-hover mb-0 align-middle">
-            <thead class="table-light">
+            <thead>
                 <tr>
                     <th>{{ __('messages.product') }}</th>
                     <th>{{ __('messages.original_price') }}</th>
@@ -28,12 +32,12 @@
                                 <div class="small text-muted">"{{ $offer->message }}"</div>
                             @endif
                         </td>
-                        <td>{{ $offer->product->formattedPrice() }}</td>
-                        <td class="fw-bold text-success">{{ $offer->formattedPrice() }}</td>
+                        <td class="small text-muted text-nowrap">{{ $offer->product->formattedPrice() }}</td>
+                        <td class="fw-bold text-success text-nowrap">{{ $offer->formattedPrice() }}</td>
                         <td><span class="badge {{ $offer->statusBadgeClass() }}">{{ __('messages.offer_status_' . $offer->status) }}</span></td>
-                        <td class="text-end">
+                        <td class="text-end text-nowrap">
                             @if($offer->status === 'pending' && $offer->product->status === 'approved')
-                                <a href="{{ route('buyer.offers.edit', $offer) }}" class="btn btn-sm btn-outline-warning rounded-pill">{{ __('messages.edit') }}</a>
+                                <a href="{{ route('buyer.offers.edit', $offer) }}" class="btn btn-sm btn-outline-secondary me-1">{{ __('messages.edit') }}</a>
                                 <form action="{{ route('buyer.offers.destroy', $offer) }}" method="POST" class="d-inline"
                                       data-confirm="true"
                                       data-confirm-title="{{ __('messages.cancel_offer') }}"
@@ -42,11 +46,11 @@
                                       data-confirm-variant="danger">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">{{ __('messages.cancel_offer') }}</button>
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">{{ __('messages.cancel_offer') }}</button>
                                 </form>
                             @elseif($offer->status === 'accepted' && ! $offer->order && $offer->product->status === 'approved')
-                                <a href="{{ route('buyer.checkout.show', ['product' => $offer->product_id, 'offer_id' => $offer->id]) }}" class="btn btn-sm btn-success rounded-pill">
-                                    <i class="bi bi-bag-check me-1"></i>{{ __('messages.checkout_offer') }}
+                                <a href="{{ route('buyer.checkout.show', ['product' => $offer->product_id, 'offer_id' => $offer->id]) }}" class="btn btn-sm btn-success me-1">
+                                    {{ __('messages.checkout_offer') }}
                                 </a>
                                 <form action="{{ route('buyer.offers.destroy', $offer) }}" method="POST" class="d-inline"
                                       data-confirm="true"
@@ -56,19 +60,19 @@
                                       data-confirm-variant="danger">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">{{ __('messages.cancel_offer') }}</button>
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">{{ __('messages.cancel_offer') }}</button>
                                 </form>
                             @elseif($offer->order)
-                                <a href="{{ route('buyer.orders.show', $offer->order) }}" class="btn btn-sm btn-outline-primary rounded-pill">
+                                <a href="{{ route('buyer.orders.show', $offer->order) }}" class="btn btn-sm btn-outline-secondary">
                                     {{ __('messages.order_detail') }}
                                 </a>
                             @else
-                                <span class="text-muted small">—</span>
+                                <span class="text-muted small">&mdash;</span>
                             @endif
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" class="text-center text-muted py-4">{{ __('messages.no_data') }}</td></tr>
+                    <tr><td colspan="5" class="text-center text-muted py-4 small">{{ __('messages.no_data') }}</td></tr>
                 @endforelse
             </tbody>
         </table>

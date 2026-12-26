@@ -3,99 +3,70 @@
 @section('title', __('messages.incoming_orders'))
 
 @section('content')
-<h4 class="fw-bold mb-2">{{ __('messages.incoming_orders') }}</h4>
+<a href="{{ route('member.dashboard') }}" class="page-back-link">
+    <i class="bi bi-arrow-left"></i>{{ __('messages.dashboard') }}
+</a>
 
-<div class="alert alert-light border small mb-3">
-    <i class="bi bi-info-circle text-success me-1"></i>
-    <strong>{{ __('messages.platform_disclaimer_title') }}:</strong> {{ __('messages.platform_disclaimer_body') }}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h4 class="fw-bold mb-0">{{ __('messages.incoming_orders') }}</h4>
 </div>
 
-<div class="card shadow-sm">
+<div class="alert alert-light border py-2 px-3 small mb-3">
+    <strong class="text-dark">{{ __('messages.platform_disclaimer_title') }}:</strong>
+    <span class="text-muted">{{ __('messages.platform_disclaimer_body') }}</span>
+</div>
+
+<div class="card">
     <div class="table-responsive">
         <table class="table table-hover mb-0 align-middle">
-            <thead class="table-light">
+            <thead>
                 <tr>
                     <th>{{ __('messages.order_code') }}</th>
                     <th>{{ __('messages.product') }}</th>
                     <th>{{ __('messages.buyer') }} &amp; {{ __('messages.handover_method') }}</th>
                     <th>{{ __('messages.total_payment') }}</th>
                     <th>{{ __('messages.status') }}</th>
-                    <th>{{ __('messages.action') }}</th>
+                    <th class="text-end">{{ __('messages.action') }}</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($orders as $order)
                     @php $addr = $order->shippingSnapshot(); @endphp
                     <tr>
-                        <td>
+                        <td class="text-nowrap">
                             <a href="{{ route('seller.orders.show', $order) }}" class="text-decoration-none">
                                 <code>{{ $order->order_code }}</code>
                             </a>
                         </td>
-                        <td class="fw-semibold">{{ $order->product->title }}</td>
-                        <td class="small">
-                            <strong>{{ '@' . $order->buyer->name }}</strong> ({{ $addr['phone'] }})<br>
-                            <span class="badge bg-light text-dark border my-1">{{ __('messages.method_' . $order->handover_method) }}</span><br>
-                            {{ $addr['address_line'] }}, {{ $addr['city'] }} {{ $addr['postal_code'] }}
-                            @if($order->buyer_note)
-                                <div class="text-muted mt-1"><em>"{{ $order->buyer_note }}"</em></div>
-                            @endif
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <img src="{{ $order->product->imageUrl() }}" alt="{{ $order->product->title }}" style="width: 40px; height: 40px; object-fit: cover;" class="rounded border flex-shrink-0">
+                                <span class="fw-semibold">{{ $order->product->title }}</span>
+                            </div>
                         </td>
-                        <td class="fw-semibold text-success">{{ $order->formattedPrice() }}</td>
+                        <td class="small">
+                            <div class="fw-semibold text-dark">{{ '@' . $order->buyer->name }} <span class="fw-normal text-muted">&middot; {{ $addr['phone'] }}</span></div>
+                            <span class="badge badge-soft-neutral mt-1">{{ __('messages.method_' . $order->handover_method) }}</span>
+                            <div class="text-muted mt-1">{{ $addr['city'] }} {{ $addr['postal_code'] }}</div>
+                        </td>
+                        <td class="fw-semibold text-success text-nowrap">{{ $order->formattedPrice() }}</td>
                         <td>
                             <span class="badge {{ $order->statusBadgeClass() }}">{{ __('messages.order_status_' . $order->status) }}</span>
-                            @if($order->seller_note)
-                                <div class="small text-muted mt-1">{{ $order->seller_note }}</div>
-                            @endif
                             @if($order->status === 'cancelled' && $order->cancelledBy)
                                 <div class="small text-danger mt-1">{{ __('messages.cancelled_by_label') }}: {{ '@' . $order->cancelledBy->name }}</div>
                             @endif
                         </td>
-                        <td style="min-width: 260px;">
-                            <a href="{{ route('seller.orders.show', $order) }}" class="btn btn-sm btn-outline-secondary rounded-pill mb-2 w-100">
-                                <i class="bi bi-eye me-1"></i>{{ __('messages.view_detail') }}
+                        <td class="text-end text-nowrap">
+                            <a href="{{ route('chat.show', ['product' => $order->product_id, 'user' => $order->buyer_id]) }}" class="btn btn-sm btn-outline-secondary me-1" title="{{ __('messages.open_inapp_chat') }}">
+                                <i class="bi bi-chat-dots"></i>
                             </a>
-                            <a href="{{ route('chat.show', ['product' => $order->product_id, 'user' => $order->buyer_id]) }}" class="btn btn-sm btn-success rounded-pill mb-2 w-100">
-                                <i class="bi bi-chat-dots-fill me-1"></i>{{ __('messages.open_inapp_chat') }}
+                            <a href="{{ route('seller.orders.show', $order) }}" class="btn btn-sm {{ $order->status === 'pending' ? 'btn-success' : 'btn-outline-secondary' }}">
+                                {{ __('messages.view_detail') }}
                             </a>
-                            @php
-                                $waBuyer = $order->buyer->whatsappUrl("Halo @{$order->buyer->name}, terkait proposal Thriftly {$order->order_code} ({$order->product->title}).");
-                            @endphp
-                            @if($waBuyer)
-                                <a href="{{ $waBuyer }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-success rounded-pill mb-2 w-100">
-                                    <i class="bi bi-whatsapp me-1"></i>{{ __('messages.chat_buyer_wa') }}
-                                </a>
-                            @endif
-
-                            @if(in_array($order->status, ['pending', 'in_progress']))
-                                <form action="{{ route('seller.orders.confirm', $order) }}" method="POST" class="mb-2"
-                                      data-confirm="true"
-                                      data-confirm-title="{{ __('messages.confirm_process_order') }}"
-                                      data-confirm-message="{{ __('messages.confirm_seller_process') }}"
-                                      data-confirm-btn="{{ __('messages.confirm_process_order') }}"
-                                      data-confirm-variant="success">
-                                    @csrf
-                                    <div class="input-group input-group-sm">
-                                        <input type="text" name="seller_note" value="{{ $order->seller_note }}" class="form-control"
-                                               placeholder="{{ __('messages.seller_note_placeholder') }}">
-                                        <button type="submit" class="btn btn-success">{{ __('messages.confirm_process_order') }}</button>
-                                    </div>
-                                </form>
-                                <form action="{{ route('seller.orders.cancel', $order) }}" method="POST"
-                                      data-confirm="true"
-                                      data-confirm-title="{{ __('messages.cancel_order') }}"
-                                      data-confirm-message="{{ __('messages.confirm_cancel_order') }}"
-                                      data-confirm-btn="{{ __('messages.cancel_order') }}"
-                                      data-confirm-variant="danger"
-                                      data-confirm-check="true">
-                                    @csrf
-                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill w-100">{{ __('messages.cancel_order') }}</button>
-                                </form>
-                            @endif
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" class="text-center text-muted py-4">{{ __('messages.no_data') }}</td></tr>
+                    <tr><td colspan="6" class="text-center text-muted py-4 small">{{ __('messages.no_data') }}</td></tr>
                 @endforelse
             </tbody>
         </table>

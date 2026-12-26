@@ -56,22 +56,22 @@ class Product extends Model
     public function gradeBadgeClass(): string
     {
         return match ($this->condition_grade) {
-            'A' => 'bg-success',
-            'B' => 'bg-primary',
-            'C' => 'bg-warning text-dark',
-            default => 'bg-secondary',
+            'A' => 'badge-soft-success',
+            'B' => 'badge-soft-info',
+            'C' => 'badge-soft-warning',
+            default => 'badge-soft-neutral',
         };
     }
 
     public function statusBadgeClass(): string
     {
         return match ($this->status) {
-            'pending' => 'bg-warning text-dark',
-            'approved' => 'bg-success',
-            'rejected' => 'bg-danger',
-            'reserved' => 'bg-info text-dark',
-            'sold' => 'bg-secondary',
-            default => 'bg-secondary',
+            'pending' => 'badge-soft-warning',
+            'approved' => 'badge-soft-success',
+            'rejected' => 'badge-soft-danger',
+            'reserved' => 'badge-soft-info',
+            'sold' => 'badge-soft-neutral',
+            default => 'badge-soft-neutral',
         };
     }
 

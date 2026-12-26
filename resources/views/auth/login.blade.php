@@ -4,11 +4,10 @@
 
 @section('content')
 <div class="row justify-content-center py-3">
-    <div class="col-md-5">
-        <div class="card shadow-sm">
+    <div class="col-md-5 col-lg-4">
+        <div class="card">
             <div class="card-body p-4">
-                <div class="text-center mb-3">
-                    <div class="stat-icon mx-auto mb-2"><i class="bi bi-bag-heart-fill"></i></div>
+                <div class="mb-4">
                     <h4 class="fw-bold mb-1">{{ __('messages.login') }}</h4>
                     <p class="text-muted small mb-0">{{ __('messages.app_tagline') }}</p>
                 </div>
@@ -17,56 +16,54 @@
                     @csrf
 
                     <div class="mb-3">
-                        <label for="email" class="form-label fw-semibold">{{ __('messages.email') }}</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-light"><i class="bi bi-envelope"></i></span>
-                            <input type="email" name="email" id="email" value="{{ old('email') }}"
-                                   class="form-control @error('email') is-invalid @enderror" required autofocus>
-                        </div>
+                        <label for="email" class="form-label small fw-semibold">{{ __('messages.email') }}</label>
+                        <input type="email" name="email" id="email" value="{{ old('email') }}"
+                               placeholder="nama@email.com"
+                               class="form-control @error('email') is-invalid @enderror" required autofocus>
                         @error('email')
-                            <div class="text-danger small mt-1">{{ $message }}</div>
+                            <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
 
                     <div class="mb-3">
-                        <label for="password" class="form-label fw-semibold">{{ __('messages.password') }}</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-light"><i class="bi bi-lock"></i></span>
-                            <input type="password" name="password" id="password"
-                                   class="form-control @error('password') is-invalid @enderror" required>
-                        </div>
+                        <label for="password" class="form-label small fw-semibold">{{ __('messages.password') }}</label>
+                        <input type="password" name="password" id="password"
+                               class="form-control @error('password') is-invalid @enderror" required>
                         @error('password')
-                            <div class="text-danger small mt-1">{{ $message }}</div>
+                            <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
 
                     <div class="mb-3 form-check">
                         <input type="checkbox" name="remember" id="remember" class="form-check-input">
-                        <label for="remember" class="form-check-label small">{{ __('messages.remember_me') }}</label>
+                        <label for="remember" class="form-check-label small text-secondary">{{ __('messages.remember_me') }}</label>
                     </div>
 
-                    <button type="submit" class="btn btn-success w-100 rounded-pill fw-semibold py-2">
-                        <i class="bi bi-box-arrow-in-right me-1"></i>{{ __('messages.login') }}
+                    <button type="submit" class="btn btn-success w-100 py-2 fw-semibold">
+                        {{ __('messages.login') }}
                     </button>
                 </form>
 
-                <hr>
-                <p class="text-center mb-3 small">
+                <hr class="my-4">
+                <p class="text-center mb-3 small text-muted">
                     {{ __('messages.no_account') }}
-                    <a href="{{ route('register') }}" class="text-success fw-semibold">{{ __('messages.register') }}</a>
+                    <a href="{{ route('register') }}" class="text-success fw-semibold text-decoration-none">{{ __('messages.register') }}</a>
                 </p>
 
-                <div class="bg-light rounded-3 p-3 small">
-                    <div class="fw-semibold text-muted mb-2"><i class="bi bi-lightning-charge-fill text-warning me-1"></i>Quick Fill Demo Account:</div>
-                    <div class="d-flex flex-wrap gap-1">
-                        <button type="button" class="btn btn-sm btn-outline-dark rounded-pill" onclick="fillDemo('admin@thriftly.test')">
-                            @admin_thriftly
+                <div class="p-3 rounded border" style="background-color: var(--thriftly-surface-subtle);">
+                    <div class="spec-label mb-2">Demo Accounts (password: <code>password</code>)</div>
+                    <div class="d-grid gap-2">
+                        <button type="button" class="demo-account-btn" onclick="fillDemo('nadia@thriftly.test')">
+                            <span class="fw-semibold">@nadia_thrift</span>
+                            <span class="badge badge-soft-success">{{ __('messages.role_member') }}</span>
                         </button>
-                        <button type="button" class="btn btn-sm btn-outline-success rounded-pill" onclick="fillDemo('nadia@thriftly.test')">
-                            @nadia_thrift
+                        <button type="button" class="demo-account-btn" onclick="fillDemo('budi@thriftly.test')">
+                            <span class="fw-semibold">@budi_s</span>
+                            <span class="badge badge-soft-success">{{ __('messages.role_member') }}</span>
                         </button>
-                        <button type="button" class="btn btn-sm btn-outline-primary rounded-pill" onclick="fillDemo('budi@thriftly.test')">
-                            @budi_s
+                        <button type="button" class="demo-account-btn" onclick="fillDemo('admin@thriftly.test')">
+                            <span class="fw-semibold">@admin_thriftly</span>
+                            <span class="badge badge-soft-neutral">Admin</span>
                         </button>
                     </div>
                 </div>

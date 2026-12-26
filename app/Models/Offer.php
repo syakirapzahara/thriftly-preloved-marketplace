@@ -34,11 +34,11 @@ class Offer extends Model
     public function statusBadgeClass(): string
     {
         return match ($this->status) {
-            'pending' => 'bg-warning text-dark',
-            'accepted' => 'bg-success',
-            'rejected' => 'bg-danger',
-            'cancelled' => 'bg-secondary',
-            default => 'bg-secondary',
+            'pending' => 'badge-soft-warning',
+            'accepted' => 'badge-soft-success',
+            'rejected' => 'badge-soft-danger',
+            'cancelled' => 'badge-soft-neutral',
+            default => 'badge-soft-neutral',
         };
     }
 

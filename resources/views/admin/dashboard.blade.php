@@ -12,10 +12,10 @@
         </div>
     </div>
     <div class="d-flex gap-2">
-        <a href="{{ route('admin.reviews.index') }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
-            <i class="bi bi-star me-1"></i>{{ __('messages.reviews_moderation') }} ({{ $stats['total_reviews'] }})
+        <a href="{{ route('admin.reviews.index') }}" class="btn btn-sm btn-outline-secondary px-3">
+            {{ __('messages.reviews_moderation') }} ({{ $stats['total_reviews'] }})
         </a>
-        <a href="{{ route('admin.categories.create') }}" class="btn btn-sm btn-success rounded-pill px-3 fw-semibold">
+        <a href="{{ route('admin.categories.create') }}" class="btn btn-sm btn-success px-3">
             <i class="bi bi-plus-lg me-1"></i>{{ __('messages.add_category') }}
         </a>
     </div>

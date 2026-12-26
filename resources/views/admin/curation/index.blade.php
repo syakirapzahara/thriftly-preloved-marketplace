@@ -3,23 +3,27 @@
 @section('title', __('messages.curation'))
 
 @section('content')
+<a href="{{ route('admin.dashboard') }}" class="page-back-link">
+    <i class="bi bi-arrow-left"></i>{{ __('messages.dashboard') }}
+</a>
+
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <h4 class="fw-bold mb-0">{{ __('messages.curation') }}</h4>
     <div class="d-flex flex-wrap gap-1">
         @foreach(['pending', 'approved', 'rejected', 'reserved', 'sold'] as $st)
             <a href="{{ route('admin.curation.index', ['status' => $st]) }}"
-               class="btn btn-sm rounded-pill {{ $status === $st ? 'btn-success' : 'btn-outline-secondary' }}">
+               class="btn btn-sm category-pill {{ $status === $st ? 'active' : '' }}">
                 {{ __('messages.status_' . $st) }}
-                <span class="badge {{ $status === $st ? 'bg-white text-success' : 'bg-secondary' }} ms-1">{{ $counts[$st] ?? 0 }}</span>
+                <span class="ms-1 opacity-75">({{ $counts[$st] ?? 0 }})</span>
             </a>
         @endforeach
     </div>
 </div>
 
-<div class="card shadow-sm">
+<div class="card">
     <div class="table-responsive">
         <table class="table table-hover mb-0 align-middle">
-            <thead class="table-light">
+            <thead>
                 <tr>
                     <th>{{ __('messages.product') }}</th>
                     <th>{{ __('messages.seller') }}</th>
@@ -33,24 +37,24 @@
                 @forelse($products as $product)
                     <tr>
                         <td>
-                            <div class="d-flex align-items-center gap-2">
-                                <img src="{{ $product->imageUrl() }}" alt="{{ $product->title }}" style="width: 48px; height: 48px; object-fit: cover;" class="rounded border flex-shrink-0">
+                            <div class="d-flex align-items-center gap-3">
+                                <img src="{{ $product->imageUrl() }}" alt="{{ $product->title }}" style="width: 44px; height: 44px; object-fit: cover;" class="rounded border flex-shrink-0">
                                 <div>
-                                    <div class="fw-semibold">{{ $product->title }}</div>
-                                    <div class="small text-muted">{{ $product->brand }} · {{ $product->size }} · {{ $product->category->localized_name }}</div>
+                                    <a href="{{ route('products.show', $product) }}" class="fw-semibold text-dark text-decoration-none">{{ $product->title }}</a>
+                                    <div class="small text-muted">{{ $product->brand }} &middot; {{ $product->size }} &middot; {{ $product->category->localized_name }}</div>
                                     @if($product->defect_notes)
-                                        <div class="small text-danger">Minus: {{ $product->defect_notes }}</div>
+                                        <div class="small text-danger mt-1">Minus: {{ $product->defect_notes }}</div>
                                     @endif
                                 </div>
                             </div>
                         </td>
-                        <td>{{ $product->seller->name }}</td>
+                        <td class="small text-secondary">{{ '@' . $product->seller->name }}</td>
                         <td><span class="badge {{ $product->gradeBadgeClass() }}">{{ __('messages.grade_short_' . $product->condition_grade) }}</span></td>
-                        <td class="fw-semibold text-success">{{ $product->formattedPrice() }}</td>
+                        <td class="fw-semibold text-success text-nowrap">{{ $product->formattedPrice() }}</td>
                         <td>
                             <span class="badge {{ $product->statusBadgeClass() }}">{{ __('messages.status_' . $product->status) }}</span>
                             @if($product->curation_note)
-                                <div class="small text-muted mt-1">{{ $product->curation_note }}</div>
+                                <div class="small text-muted mt-1" style="max-width: 200px;">{{ $product->curation_note }}</div>
                             @endif
                         </td>
                         <td style="min-width: 240px;">
@@ -84,12 +88,12 @@
                                 </form>
                             @endif
                             @if(in_array($product->status, ['reserved', 'sold']))
-                                <span class="text-muted small">—</span>
+                                <span class="text-muted small">&mdash;</span>
                             @endif
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" class="text-center text-muted py-4">{{ __('messages.no_data') }}</td></tr>
+                    <tr><td colspan="6" class="text-center text-muted py-4 small">{{ __('messages.no_data') }}</td></tr>
                 @endforelse
             </tbody>
         </table>

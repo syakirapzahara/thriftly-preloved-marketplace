@@ -15,63 +15,63 @@
 
 <nav class="navbar navbar-expand-lg navbar-light sticky-top">
     <div class="container">
-        <a class="navbar-brand text-success d-flex align-items-center gap-2" href="{{ route('home') }}">
-            <i class="bi bi-bag-heart-fill"></i>
+        <a class="navbar-brand d-flex align-items-center gap-2 me-4" href="{{ route('home') }}">
+            <span class="brand-mark"><i class="bi bi-bag-heart-fill"></i></span>
             <span>Thriftly</span>
         </a>
 
-        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#thriftlyNav">
+        <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#thriftlyNav" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
         </button>
 
         <div class="collapse navbar-collapse" id="thriftlyNav">
-            <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-1">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-1">
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('catalog.index', 'products.show') ? 'active fw-bold text-success' : '' }}" href="{{ route('catalog.index') }}">
-                        <i class="bi bi-grid me-1"></i>{{ __('messages.catalog') }}
+                    <a class="nav-link {{ request()->routeIs('catalog.index', 'products.show') ? 'active' : '' }}" href="{{ route('catalog.index') }}">
+                        {{ __('messages.catalog') }}
                     </a>
                 </li>
 
                 @auth
                     @if(auth()->user()->isAdmin())
                         <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active fw-bold text-success' : '' }}" href="{{ route('admin.dashboard') }}">
-                                <i class="bi bi-speedometer2 me-1"></i>{{ __('messages.dashboard') }}
+                            <a class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}">
+                                {{ __('messages.dashboard') }}
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.curation.*') ? 'active fw-bold text-success' : '' }}" href="{{ route('admin.curation.index') }}">
-                                <i class="bi bi-patch-check me-1"></i>{{ __('messages.curation') }}
+                            <a class="nav-link {{ request()->routeIs('admin.curation.*') ? 'active' : '' }}" href="{{ route('admin.curation.index') }}">
+                                {{ __('messages.curation') }}
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.orders.*') ? 'active fw-bold text-success' : '' }}" href="{{ route('admin.orders.index') }}">
-                                <i class="bi bi-receipt me-1"></i>{{ __('messages.orders_monitor') }}
+                            <a class="nav-link {{ request()->routeIs('admin.orders.*') ? 'active' : '' }}" href="{{ route('admin.orders.index') }}">
+                                {{ __('messages.orders_monitor') }}
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.categories.*') ? 'active fw-bold text-success' : '' }}" href="{{ route('admin.categories.index') }}">
-                                <i class="bi bi-tags me-1"></i>{{ __('messages.categories') }}
+                            <a class="nav-link {{ request()->routeIs('admin.categories.*') ? 'active' : '' }}" href="{{ route('admin.categories.index') }}">
+                                {{ __('messages.categories') }}
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.reviews.*') ? 'active fw-bold text-success' : '' }}" href="{{ route('admin.reviews.index') }}">
-                                <i class="bi bi-star me-1"></i>{{ __('messages.reviews_moderation') }}
+                            <a class="nav-link {{ request()->routeIs('admin.reviews.*') ? 'active' : '' }}" href="{{ route('admin.reviews.index') }}">
+                                {{ __('messages.reviews_moderation') }}
                             </a>
                         </li>
                     @else
                         <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('member.dashboard', 'seller.*', 'buyer.*', 'profile.*') ? 'active fw-bold text-success' : '' }}" href="{{ route('member.dashboard') }}">
-                                <i class="bi bi-person-circle me-1"></i>{{ __('messages.dashboard') }}
+                            <a class="nav-link {{ request()->routeIs('member.dashboard', 'seller.*', 'buyer.*', 'profile.*') ? 'active' : '' }}" href="{{ route('member.dashboard') }}">
+                                {{ __('messages.dashboard') }}
                             </a>
                         </li>
 
                         @php $unreadCount = auth()->user()->unreadMessagesCount(); @endphp
                         <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('chat.*') ? 'active fw-bold text-success' : '' }}" href="{{ route('chat.index') }}">
-                                <i class="bi bi-chat-dots me-1"></i>{{ __('messages.chat_inbox') }}
+                            <a class="nav-link d-inline-flex align-items-center gap-1 {{ request()->routeIs('chat.*') ? 'active' : '' }}" href="{{ route('chat.index') }}">
+                                <span>{{ __('messages.chat_inbox') }}</span>
                                 @if($unreadCount > 0)
-                                    <span class="badge bg-danger rounded-pill ms-1">{{ $unreadCount }}</span>
+                                    <span class="badge badge-soft-danger" style="font-size: 0.7rem;">{{ $unreadCount }}</span>
                                 @endif
                             </a>
                         </li>
@@ -82,7 +82,7 @@
             <div class="d-flex flex-wrap align-items-center gap-2 mt-2 mt-lg-0">
                 @auth
                     @if(auth()->user()->isMember())
-                        <a href="{{ route('seller.products.create') }}" class="btn btn-sm btn-success rounded-pill px-3 fw-semibold">
+                        <a href="{{ route('seller.products.create') }}" class="btn btn-sm btn-success px-3">
                             <i class="bi bi-plus-lg me-1"></i>{{ __('messages.sell') }}
                         </a>
                     @endif
@@ -94,18 +94,18 @@
                 </div>
 
                 @guest
-                    <a href="{{ route('login') }}" class="btn btn-sm btn-outline-dark rounded-pill px-3">{{ __('messages.login') }}</a>
-                    <a href="{{ route('register') }}" class="btn btn-sm btn-success rounded-pill px-3">{{ __('messages.register') }}</a>
+                    <a href="{{ route('login') }}" class="btn btn-sm btn-outline-secondary px-3">{{ __('messages.login') }}</a>
+                    <a href="{{ route('register') }}" class="btn btn-sm btn-success px-3">{{ __('messages.register') }}</a>
                 @else
                     <div class="dropdown">
-                        <button class="btn btn-sm btn-light border rounded-pill dropdown-toggle d-flex align-items-center gap-2 py-1 pe-3" type="button" data-bs-toggle="dropdown">
+                        <button class="btn btn-sm btn-light border dropdown-toggle d-flex align-items-center gap-2 py-1 pe-2" type="button" data-bs-toggle="dropdown">
                             <img src="{{ auth()->user()->avatarUrl() }}" alt="{{ auth()->user()->name }}" class="avatar-img">
-                            <span class="fw-semibold">{{ '@' . auth()->user()->name }}</span>
+                            <span class="fw-semibold small">{{ '@' . auth()->user()->name }}</span>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end shadow-sm border mt-2">
                             <li class="px-3 py-2">
                                 <div class="fw-bold small">{{ '@' . auth()->user()->name }}</div>
-                                <span class="badge badge-soft-success text-uppercase mt-1">{{ auth()->user()->role }}</span>
+                                <span class="badge badge-soft-success text-uppercase mt-1" style="font-size: 0.68rem;">{{ auth()->user()->role }}</span>
                             </li>
                             <li><hr class="dropdown-divider"></li>
                             <li>
@@ -142,25 +142,25 @@
 
 <main class="container py-4 flex-grow-1">
     @if(session('success'))
-        <div class="alert alert-soft-success alert-dismissible fade show shadow-sm d-flex align-items-center gap-2" role="alert">
-            <i class="bi bi-check-circle-fill text-success fs-5"></i>
+        <div class="alert alert-soft-success alert-dismissible fade show d-flex align-items-center gap-2 py-2 px-3 small" role="alert">
+            <i class="bi bi-check-circle-fill text-success"></i>
             <div>{{ session('success') }}</div>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            <button type="button" class="btn-close btn-close-sm ms-auto" data-bs-dismiss="alert"></button>
         </div>
     @endif
 
     @if(session('error'))
-        <div class="alert alert-danger alert-dismissible fade show shadow-sm border-0 d-flex align-items-center gap-2" role="alert">
-            <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+        <div class="alert alert-danger alert-dismissible fade show border-0 d-flex align-items-center gap-2 py-2 px-3 small" role="alert">
+            <i class="bi bi-exclamation-circle-fill"></i>
             <div>{{ session('error') }}</div>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
         </div>
     @endif
 
     @if($errors->any())
-        <div class="alert alert-danger alert-dismissible fade show shadow-sm border-0" role="alert">
-            <div class="fw-semibold"><i class="bi bi-exclamation-circle-fill me-1"></i>{{ __('messages.error_occurred') }}</div>
-            <ul class="mb-0 mt-1 small">
+        <div class="alert alert-danger alert-dismissible fade show border-0 small" role="alert">
+            <div class="fw-semibold">{{ __('messages.error_occurred') }}</div>
+            <ul class="mb-0 mt-1">
                 @foreach($errors->all() as $error)
                     <li>{{ $error }}</li>
                 @endforeach
@@ -175,8 +175,8 @@
 {{-- Centralized Two-Step Verification Modal --}}
 <div class="modal fade" id="confirmActionModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow">
-            <div class="modal-header border-bottom bg-white">
+        <div class="modal-content border shadow-sm">
+            <div class="modal-header border-bottom bg-white py-3">
                 <h6 class="modal-title fw-bold d-flex align-items-center gap-2 mb-0">
                     <i id="confirmModalIcon" class="bi bi-shield-check text-success"></i>
                     <span id="confirmModalTitle">{{ __('messages.confirm_modal_title') }}</span>
@@ -193,10 +193,10 @@
                 </div>
             </div>
             <div class="modal-footer border-0 bg-light py-2">
-                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" data-bs-dismiss="modal">
+                <button type="button" class="btn btn-sm btn-outline-secondary px-3" data-bs-dismiss="modal">
                     {{ __('messages.cancel') }}
                 </button>
-                <button type="button" id="confirmModalProceedBtn" class="btn btn-sm btn-success rounded-pill px-4 fw-semibold">
+                <button type="button" id="confirmModalProceedBtn" class="btn btn-sm btn-success px-3">
                     {{ __('messages.confirm_proceed') }}
                 </button>
             </div>
@@ -207,7 +207,7 @@
 <footer class="bg-white border-top py-3 mt-auto">
     <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2 text-muted small">
         <div>
-            <strong class="text-success"><i class="bi bi-bag-heart-fill me-1"></i>Thriftly</strong> &mdash; {{ __('messages.app_tagline') }}
+            <strong class="text-dark">Thriftly</strong> &middot; {{ __('messages.app_tagline') }}
         </div>
         <div>&copy; {{ date('Y') }} Thriftly</div>
     </div>
@@ -250,7 +250,7 @@ document.addEventListener('DOMContentLoaded', function () {
         msgEl.textContent = form.dataset.confirmMessage || @json(__('messages.confirm_delete'));
         proceedBtn.textContent = form.dataset.confirmBtn || @json(__('messages.confirm_proceed'));
 
-        proceedBtn.className = 'btn btn-sm rounded-pill px-4 fw-semibold btn-' + variant;
+        proceedBtn.className = 'btn btn-sm px-3 btn-' + variant;
         iconEl.className = variant === 'danger'
             ? 'bi bi-exclamation-triangle-fill text-danger'
             : (variant === 'warning' ? 'bi bi-exclamation-circle-fill text-warning' : 'bi bi-shield-check text-success');

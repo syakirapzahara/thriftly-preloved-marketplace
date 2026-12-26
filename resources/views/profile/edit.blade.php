@@ -5,7 +5,10 @@
 @section('content')
 <div class="row justify-content-center">
     <div class="col-lg-8">
-        <div class="card shadow-sm overflow-hidden">
+        <a href="{{ $user->isAdmin() ? route('admin.dashboard') : route('member.dashboard') }}" class="page-back-link">
+            <i class="bi bi-arrow-left"></i>{{ __('messages.dashboard') }}
+        </a>
+        <div class="card overflow-hidden">
             {{-- Live Cover Banner & Avatar Preview --}}
             <div class="profile-banner-wrap">
                 <img id="bannerPreview" src="{{ $user->bannerUrl() }}" alt="Banner">
@@ -68,10 +71,10 @@
                     </div>
 
                     <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-success rounded-pill px-4 fw-semibold">
-                            <i class="bi bi-check-lg me-1"></i>{{ __('messages.save') }}
+                        <button type="submit" class="btn btn-success px-4">
+                            {{ __('messages.save') }}
                         </button>
-                        <a href="{{ $user->isAdmin() ? route('admin.dashboard') : route('member.dashboard') }}" class="btn btn-outline-secondary rounded-pill px-4">
+                        <a href="{{ $user->isAdmin() ? route('admin.dashboard') : route('member.dashboard') }}" class="btn btn-outline-secondary px-4">
                             {{ __('messages.cancel') }}
                         </a>
                     </div>
