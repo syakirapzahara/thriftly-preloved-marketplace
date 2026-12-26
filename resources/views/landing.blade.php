@@ -3,36 +3,36 @@
 @section('title', 'Thriftly — ' . __('messages.app_tagline'))
 
 @section('content')
-{{-- 1. Calm Editorial Hero --}}
-<section class="landing-hero p-4 p-lg-5 mb-5">
-    <div class="row align-items-center g-4 g-lg-5">
+{{-- 1. Calm, Zoomed-Out Editorial Hero --}}
+<section class="landing-hero p-4 mb-4">
+    <div class="row align-items-center g-4">
         <div class="col-lg-6">
-            <div class="text-uppercase small fw-bold text-success mb-2" style="letter-spacing: 0.06em;">
+            <div class="text-uppercase fw-bold text-success mb-2" style="font-size: 0.7rem; letter-spacing: 0.07em;">
                 {{ __('messages.curated_verified') }} &middot; Grade A / B / C
             </div>
 
-            <h1 class="display-6 fw-bold text-dark lh-sm mb-3" style="letter-spacing: -0.025em;">
+            <h1 class="hero-headline mb-2">
                 {{ __('messages.landing_headline') }}
             </h1>
 
-            <p class="text-muted mb-4" style="max-width: 500px;">
+            <p class="text-muted small mb-3" style="max-width: 440px;">
                 {{ __('messages.landing_subheadline') }}
             </p>
 
             {{-- Clean Search Bar --}}
-            <form action="{{ route('catalog.index') }}" method="GET" class="mb-3">
+            <form action="{{ route('catalog.index') }}" method="GET" class="mb-3" style="max-width: 440px;">
                 <div class="input-group">
                     <span class="input-group-text bg-white border-end-0"><i class="bi bi-search"></i></span>
                     <input type="text" name="search" class="form-control border-start-0"
                            placeholder="{{ __('messages.search_placeholder') }}">
-                    <button type="submit" class="btn btn-success px-4">
+                    <button type="submit" class="btn btn-success px-3">
                         {{ __('messages.filter') }}
                     </button>
                 </div>
             </form>
 
-            <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
-                <a href="{{ route('catalog.index') }}" class="btn btn-dark px-4">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                <a href="{{ route('catalog.index') }}" class="btn btn-dark px-3">
                     {{ __('messages.explore_catalog') }}
                 </a>
                 @auth
@@ -48,24 +48,24 @@
                 @endauth
             </div>
 
-            <div class="d-flex flex-wrap gap-4 pt-3 border-top small">
+            <div class="d-flex flex-wrap gap-4 pt-3 border-top">
                 <div>
-                    <div class="fw-bold fs-5 text-dark lh-1">{{ $stats['curated_products'] }}+</div>
-                    <div class="text-muted mt-1">{{ __('messages.curated_items_stat') }}</div>
+                    <div class="fw-bold text-dark lh-1" style="font-size: 0.95rem;">{{ $stats['curated_products'] }}+</div>
+                    <div class="text-muted mt-1" style="font-size: 0.73rem;">{{ __('messages.curated_items_stat') }}</div>
                 </div>
                 <div>
-                    <div class="fw-bold fs-5 text-dark lh-1">{{ $stats['active_members'] }}+</div>
-                    <div class="text-muted mt-1">{{ __('messages.trusted_members_stat') }}</div>
+                    <div class="fw-bold text-dark lh-1" style="font-size: 0.95rem;">{{ $stats['active_members'] }}+</div>
+                    <div class="text-muted mt-1" style="font-size: 0.73rem;">{{ __('messages.trusted_members_stat') }}</div>
                 </div>
                 <div>
-                    <div class="fw-bold fs-5 text-success lh-1">Rp 0</div>
-                    <div class="text-muted mt-1">{{ __('messages.free_platform_stat') }}</div>
+                    <div class="fw-bold text-success lh-1" style="font-size: 0.95rem;">Rp 0</div>
+                    <div class="text-muted mt-1" style="font-size: 0.73rem;">{{ __('messages.free_platform_stat') }}</div>
                 </div>
             </div>
         </div>
 
         <div class="col-lg-6">
-            <div class="row g-3">
+            <div class="row g-2">
                 @foreach($featuredProducts->take(4) as $item)
                     <div class="col-6">
                         <a href="{{ route('products.show', $item) }}" class="bento-tile text-decoration-none">
@@ -197,22 +197,22 @@
 </section>
 
 {{-- 6. Understated Bottom CTA --}}
-<section class="landing-cta p-4 p-md-5 text-center mb-2">
-    <h5 class="fw-bold text-dark mb-2">{{ __('messages.cta_title') }}</h5>
-    <p class="text-muted small mb-4 mx-auto" style="max-width: 520px;">{{ __('messages.cta_subtitle') }}</p>
+<section class="landing-cta p-4 text-center mb-2">
+    <h5 class="fw-bold text-dark mb-1">{{ __('messages.cta_title') }}</h5>
+    <p class="text-muted small mb-3 mx-auto" style="max-width: 480px;">{{ __('messages.cta_subtitle') }}</p>
     <div class="d-flex justify-content-center flex-wrap gap-2">
         @auth
             @if(auth()->user()->isMember())
-                <a href="{{ route('seller.products.create') }}" class="btn btn-success px-4">
+                <a href="{{ route('seller.products.create') }}" class="btn btn-success px-3">
                     <i class="bi bi-plus-lg me-1"></i>{{ __('messages.sell_item') }}
                 </a>
             @endif
         @else
-            <a href="{{ route('register') }}" class="btn btn-success px-4">
+            <a href="{{ route('register') }}" class="btn btn-success px-3">
                 {{ __('messages.register') }}
             </a>
         @endauth
-        <a href="{{ route('catalog.index') }}" class="btn btn-outline-dark px-4">
+        <a href="{{ route('catalog.index') }}" class="btn btn-outline-dark px-3">
             {{ __('messages.explore_catalog') }}
         </a>
     </div>

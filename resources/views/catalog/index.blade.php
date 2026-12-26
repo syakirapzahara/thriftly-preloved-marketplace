@@ -3,9 +3,9 @@
 @section('title', __('messages.catalog'))
 
 @section('content')
-{{-- Clean Editorial Catalog Header & Filter Bar (No Gradient Banner / No Loud Yellow Button) --}}
-<div class="catalog-header-panel p-4 mb-4">
-    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+{{-- Clean Editorial Catalog Header & Filter Bar --}}
+<div class="catalog-header-panel p-3 p-md-4 mb-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
         <div>
             <h4 class="fw-bold mb-1">{{ __('messages.hero_title') }}</h4>
             <p class="text-muted small mb-0">{{ __('messages.hero_subtitle') }}</p>

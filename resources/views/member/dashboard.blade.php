@@ -9,14 +9,14 @@
         <img src="{{ auth()->user()->bannerUrl() }}" alt="Header banner">
     </div>
 
-    <div class="card-body px-4 pt-0 pb-3">
-        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+    <div class="card-body px-3 px-md-4 pt-0 pb-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-2">
             <div class="d-flex align-items-end gap-3">
                 <img src="{{ auth()->user()->avatarUrl() }}" alt="{{ auth()->user()->name }}" class="profile-avatar-lg">
                 <div class="pb-1">
                     <div class="d-flex flex-wrap align-items-center gap-2">
-                        <h4 class="fw-bold mb-0">{{ '@' . auth()->user()->name }}</h4>
-                        <span class="badge badge-soft-success rounded-pill">{{ __('messages.role_member') }}</span>
+                        <h5 class="fw-bold mb-0">{{ '@' . auth()->user()->name }}</h5>
+                        <span class="badge badge-soft-success">{{ __('messages.role_member') }}</span>
                     </div>
                     <div class="small text-muted mt-1">
                         @if($profileStats['avg_rating'])

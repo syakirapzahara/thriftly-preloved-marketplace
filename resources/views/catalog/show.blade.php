@@ -12,8 +12,8 @@
 </nav>
 
 <div class="card mb-4">
-    <div class="card-body p-4">
-        <div class="row g-4 g-lg-5">
+    <div class="card-body p-3 p-md-4">
+        <div class="row g-4">
             {{-- Left: Product Photo Gallery --}}
             <div class="col-md-5">
                 @php $gallery = $product->allImageUrls(); @endphp
