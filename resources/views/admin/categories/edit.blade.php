@@ -5,11 +5,14 @@
 @section('content')
 <div class="row justify-content-center">
     <div class="col-md-7">
-        <div class="card shadow-sm">
-            <div class="card-header bg-white">
-                <h5 class="mb-0">{{ __('messages.edit_category') }}</h5>
+        <a href="{{ route('admin.categories.index') }}" class="page-back-link">
+            <i class="bi bi-arrow-left"></i>{{ __('messages.categories') }}
+        </a>
+        <div class="card">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0 fw-bold">{{ __('messages.edit_category') }}</h5>
             </div>
-            <div class="card-body">
+            <div class="card-body p-4">
                 <form action="{{ route('admin.categories.update', $category) }}" method="POST">
                     @csrf
                     @method('PUT')

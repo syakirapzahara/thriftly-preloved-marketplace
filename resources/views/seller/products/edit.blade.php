@@ -5,9 +5,12 @@
 @section('content')
 <div class="row justify-content-center">
     <div class="col-lg-9">
-        <div class="card shadow-sm">
+        <a href="{{ route('seller.products.index') }}" class="page-back-link">
+            <i class="bi bi-arrow-left"></i>{{ __('messages.my_products') }}
+        </a>
+        <div class="card">
             <div class="card-header bg-white py-3">
-                <h5 class="mb-0 fw-bold"><i class="bi bi-pencil-square text-warning me-2"></i>{{ __('messages.edit_product') }}</h5>
+                <h5 class="mb-0 fw-bold"><i class="bi bi-pencil-square text-success me-2"></i>{{ __('messages.edit_product') }}</h5>
             </div>
             <div class="card-body p-4">
                 <form action="{{ route('seller.products.update', $product) }}" method="POST" enctype="multipart/form-data">
@@ -136,10 +139,10 @@
 
                     <hr class="my-4">
                     <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-success rounded-pill px-4 fw-semibold">
+                        <button type="submit" class="btn btn-success px-4">
                             <i class="bi bi-check-lg me-1"></i>{{ __('messages.update') }}
                         </button>
-                        <a href="{{ route('seller.products.index') }}" class="btn btn-outline-secondary rounded-pill px-4">{{ __('messages.cancel') }}</a>
+                        <a href="{{ route('seller.products.index') }}" class="btn btn-outline-secondary px-4">{{ __('messages.cancel') }}</a>
                     </div>
                 </form>
             </div>

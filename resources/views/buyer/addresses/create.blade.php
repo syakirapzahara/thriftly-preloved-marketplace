@@ -5,11 +5,14 @@
 @section('content')
 <div class="row justify-content-center">
     <div class="col-md-7">
-        <div class="card shadow-sm">
-            <div class="card-header bg-white">
-                <h5 class="mb-0">{{ __('messages.add_address') }}</h5>
+        <a href="{{ route('buyer.addresses.index') }}" class="page-back-link">
+            <i class="bi bi-arrow-left"></i>{{ __('messages.my_addresses') }}
+        </a>
+        <div class="card">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0 fw-bold">{{ __('messages.add_address') }}</h5>
             </div>
-            <div class="card-body">
+            <div class="card-body p-4">
                 <form action="{{ route('buyer.addresses.store') }}" method="POST">
                     @csrf
 

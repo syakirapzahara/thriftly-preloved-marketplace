@@ -25,7 +25,7 @@
         </button>
 
         <div class="collapse navbar-collapse" id="thriftlyNav">
-            <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-1">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-1 align-items-lg-center">
                 <li class="nav-item">
                     <a class="nav-link d-inline-flex align-items-center gap-1 {{ request()->routeIs('catalog.index', 'products.show') ? 'active' : '' }}" href="{{ route('catalog.index') }}">
                         <i class="bi bi-grid"></i><span>{{ __('messages.catalog') }}</span>
@@ -49,15 +49,22 @@
                                 <i class="bi bi-receipt"></i><span>{{ __('messages.orders_monitor') }}</span>
                             </a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link d-inline-flex align-items-center gap-1 {{ request()->routeIs('admin.categories.*') ? 'active' : '' }}" href="{{ route('admin.categories.index') }}">
-                                <i class="bi bi-tags"></i><span>{{ __('messages.categories') }}</span>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle d-inline-flex align-items-center gap-1 {{ request()->routeIs('admin.categories.*', 'admin.reviews.*') ? 'active' : '' }}" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-sliders"></i><span>{{ __('messages.categories') }} &amp; {{ __('messages.reviews_moderation') }}</span>
                             </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link d-inline-flex align-items-center gap-1 {{ request()->routeIs('admin.reviews.*') ? 'active' : '' }}" href="{{ route('admin.reviews.index') }}">
-                                <i class="bi bi-star"></i><span>{{ __('messages.reviews_moderation') }}</span>
-                            </a>
+                            <ul class="dropdown-menu shadow-sm border mt-1">
+                                <li>
+                                    <a class="dropdown-item small {{ request()->routeIs('admin.categories.*') ? 'active' : '' }}" href="{{ route('admin.categories.index') }}">
+                                        <i class="bi bi-tags me-2"></i>{{ __('messages.categories') }}
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item small {{ request()->routeIs('admin.reviews.*') ? 'active' : '' }}" href="{{ route('admin.reviews.index') }}">
+                                        <i class="bi bi-star me-2"></i>{{ __('messages.reviews_moderation') }}
+                                    </a>
+                                </li>
+                            </ul>
                         </li>
                     @else
                         <li class="nav-item">

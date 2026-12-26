@@ -146,7 +146,7 @@
         </a>
     </div>
 
-    <div class="row g-4">
+    <div class="row g-3">
         @foreach($featuredProducts as $product)
             <div class="col-6 col-md-4 col-lg-3">
                 <div class="card product-card h-100">
@@ -160,12 +160,18 @@
                         <div class="product-meta text-truncate mb-1">
                             {{ $product->brand }} &middot; {{ $product->size }}
                         </div>
-                        <a href="{{ route('products.show', $product) }}" class="product-title stretched-link text-truncate mb-2" title="{{ $product->title }}">
+                        <a href="{{ route('products.show', $product) }}" class="product-title stretched-link mb-1" title="{{ $product->title }}">
                             {{ $product->title }}
                         </a>
-                        <div class="mt-auto d-flex justify-content-between align-items-baseline gap-2">
+                        <div class="product-meta text-truncate mb-2">
+                            {{ $product->category->localized_name }}
+                        </div>
+                        <div class="product-card-footer">
                             <span class="product-price">{{ $product->formattedPrice() }}</span>
-                            <span class="product-meta text-truncate">{{ '@' . $product->seller->name }}</span>
+                            <span class="d-inline-flex align-items-center gap-1 overflow-hidden">
+                                <img src="{{ $product->seller->avatarUrl() }}" alt="{{ $product->seller->name }}" class="avatar-img" style="width: 18px; height: 18px;">
+                                <span class="product-meta text-truncate">{{ '@' . $product->seller->name }}</span>
+                            </span>
                         </div>
                     </div>
                 </div>

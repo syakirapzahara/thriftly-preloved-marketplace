@@ -3,7 +3,7 @@
 @section('title', __('messages.catalog'))
 
 @section('content')
-{{-- Editorial Page Header Directly on Warm Paper (No Boxed Card, No Competing Green CTA) --}}
+{{-- Editorial Page Header --}}
 <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
     <div>
         <span class="eyebrow"><i class="bi bi-patch-check me-1"></i>{{ __('messages.landing_eyebrow') }}</span>
@@ -15,7 +15,7 @@
     </div>
 </div>
 
-{{-- Quiet Single-Surface Filter Toolbar (Dark Filter Button — Navbar "+ Jual" Stays Sole Green CTA) --}}
+{{-- Interactive Single-Surface Filter Toolbar (Auto-Submit Selects) --}}
 <form action="{{ route('catalog.index') }}" method="GET" class="filter-toolbar mb-3">
     <div class="row g-2 align-items-center">
         <div class="col-md-5">
@@ -26,7 +26,7 @@
             </div>
         </div>
         <div class="col-6 col-md-3">
-            <select name="category" class="form-select border-0">
+            <select name="category" class="form-select border-0" onchange="this.form.submit()">
                 <option value="">{{ __('messages.all_categories') }}</option>
                 @foreach($categories as $category)
                     <option value="{{ $category->id }}" {{ request('category') == $category->id ? 'selected' : '' }}>
@@ -36,7 +36,7 @@
             </select>
         </div>
         <div class="col-6 col-md-2">
-            <select name="grade" class="form-select border-0">
+            <select name="grade" class="form-select border-0" onchange="this.form.submit()">
                 <option value="">{{ __('messages.all_grades') }}</option>
                 <option value="A" {{ request('grade') === 'A' ? 'selected' : '' }}>{{ __('messages.grade_short_A') }}</option>
                 <option value="B" {{ request('grade') === 'B' ? 'selected' : '' }}>{{ __('messages.grade_short_B') }}</option>
@@ -56,8 +56,8 @@
     </div>
 </form>
 
-{{-- Ghost Category Chips (Only Active Chip is Raised) --}}
-<div class="d-flex flex-wrap gap-1 mb-4">
+{{-- Ghost Category Chips --}}
+<div class="d-flex flex-wrap gap-1 mb-3">
     <a href="{{ route('catalog.index', array_filter(['search' => request('search'), 'grade' => request('grade')])) }}"
        class="btn btn-sm category-pill {{ ! request('category') ? 'active' : '' }}">
         <i class="bi bi-grid-3x3-gap me-1"></i>{{ __('messages.all_categories') }}
@@ -70,8 +70,24 @@
     @endforeach
 </div>
 
-{{-- Photo-First Product Grid Sitting Directly on Warm Kraft Paper --}}
-<div class="row g-4">
+{{-- Active Filter Chips (One-Click Clear) --}}
+@if(request()->filled('search') || request()->filled('grade'))
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        @if(request()->filled('search'))
+            <a href="{{ route('catalog.index', array_filter(['category' => request('category'), 'grade' => request('grade')])) }}" class="active-filter-chip">
+                <i class="bi bi-search text-muted"></i>"{{ request('search') }}" <i class="bi bi-x"></i>
+            </a>
+        @endif
+        @if(request()->filled('grade'))
+            <a href="{{ route('catalog.index', array_filter(['category' => request('category'), 'search' => request('search')])) }}" class="active-filter-chip">
+                <i class="bi bi-patch-check text-muted"></i>{{ __('messages.grade_short_' . request('grade')) }} <i class="bi bi-x"></i>
+            </a>
+        @endif
+    </div>
+@endif
+
+{{-- Crisp Individual Framed Product Cards --}}
+<div class="row g-3">
     @forelse($products as $product)
         <div class="col-6 col-md-4 col-lg-3">
             <div class="card product-card h-100">
@@ -91,12 +107,19 @@
                     <div class="product-meta text-truncate mb-1">
                         {{ $product->brand }} &middot; {{ $product->size }}
                     </div>
-                    <a href="{{ route('products.show', $product) }}" class="product-title stretched-link text-truncate mb-2" title="{{ $product->title }}">
+                    <a href="{{ route('products.show', $product) }}" class="product-title stretched-link mb-1" title="{{ $product->title }}">
                         {{ $product->title }}
                     </a>
-                    <div class="mt-auto d-flex justify-content-between align-items-baseline gap-2">
+                    <div class="product-meta text-truncate mb-2">
+                        {{ $product->category->localized_name }}
+                    </div>
+
+                    <div class="product-card-footer">
                         <span class="product-price">{{ $product->formattedPrice() }}</span>
-                        <span class="product-meta text-truncate">{{ '@' . $product->seller->name }}</span>
+                        <span class="d-inline-flex align-items-center gap-1 overflow-hidden">
+                            <img src="{{ $product->seller->avatarUrl() }}" alt="{{ $product->seller->name }}" class="avatar-img" style="width: 18px; height: 18px;">
+                            <span class="product-meta text-truncate">{{ '@' . $product->seller->name }}</span>
+                        </span>
                     </div>
                 </div>
             </div>

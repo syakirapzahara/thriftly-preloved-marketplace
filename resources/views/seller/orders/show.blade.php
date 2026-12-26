@@ -7,11 +7,9 @@
     $addr = $order->shippingSnapshot();
 @endphp
 
-<div class="mb-3">
-    <a href="{{ route('seller.orders.index') }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
-        <i class="bi bi-arrow-left me-1"></i>{{ __('messages.back') }}
-    </a>
-</div>
+<a href="{{ route('seller.orders.index') }}" class="page-back-link">
+    <i class="bi bi-arrow-left"></i>{{ __('messages.incoming_orders') }}
+</a>
 
 {{-- Visual 3-Step Direct Deal Progress Stepper --}}
 @if($order->status !== 'cancelled')
@@ -25,9 +23,9 @@
         $currentIndex = $statusOrder[$order->status] ?? 0;
         $progressPct = ($currentIndex / 2) * 100;
     @endphp
-    <div class="card shadow-sm mb-4">
+    <div class="card mb-4">
         <div class="card-body py-3 px-4">
-            <div class="progress mb-3" style="height: 6px;">
+            <div class="progress mb-3" style="height: 5px;">
                 <div class="progress-bar bg-success" role="progressbar" style="width: {{ $progressPct }}%"></div>
             </div>
             <div class="row text-center g-2">
@@ -36,7 +34,7 @@
                         <div class="order-step-dot mx-auto mb-1 {{ $idx <= $currentIndex ? 'bg-success text-white' : 'bg-light text-muted border' }}">
                             <i class="bi {{ $step['icon'] }}"></i>
                         </div>
-                        <div class="small {{ $idx <= $currentIndex ? 'fw-semibold text-success' : 'text-muted' }}" style="font-size: 0.8rem;">
+                        <div class="small {{ $idx <= $currentIndex ? 'fw-semibold text-success' : 'text-muted' }}" style="font-size: 0.76rem;">
                             {{ $step['label'] }}
                         </div>
                     </div>
@@ -48,16 +46,22 @@
 
 <div class="row g-4">
     <div class="col-md-7">
-        <div class="card shadow-sm mb-3">
-            <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
-                <strong><i class="bi bi-receipt text-success me-2"></i>{{ __('messages.order_detail') }} — <code>{{ $order->order_code }}</code></strong>
+        <div class="card mb-3">
+            <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
+                <div class="d-flex align-items-center gap-2">
+                    <strong><i class="bi bi-receipt text-success me-1"></i>{{ __('messages.order_detail') }}</strong>
+                    <code id="orderCodeText">{{ $order->order_code }}</code>
+                    <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1" id="copyOrderCodeBtn" title="Copy">
+                        <i class="bi bi-clipboard"></i>
+                    </button>
+                </div>
                 <span class="badge {{ $order->statusBadgeClass() }}">{{ __('messages.order_status_' . $order->status) }}</span>
             </div>
             <div class="card-body">
                 <div class="d-flex align-items-center gap-3 pb-3 mb-3 border-bottom">
-                    <img src="{{ $order->product->imageUrl() }}" alt="{{ $order->product->title }}" style="width: 68px; height: 68px; object-fit: cover;" class="rounded border">
+                    <img src="{{ $order->product->imageUrl() }}" alt="{{ $order->product->title }}" style="width: 64px; height: 64px; object-fit: cover;" class="rounded border flex-shrink-0">
                     <div>
-                        <div class="fw-bold">{{ $order->product->title }}</div>
+                        <a href="{{ route('products.show', $order->product) }}" class="fw-bold text-dark text-decoration-none">{{ $order->product->title }}</a>
                         <div class="small text-muted">{{ __('messages.buyer') }}: {{ '@' . $order->buyer->name }} ({{ $order->buyer->phone ?: '-' }})</div>
                         <div class="fw-bold text-success">{{ $order->formattedPrice() }}</div>
                     </div>
@@ -65,13 +69,13 @@
 
                 <p class="mb-2 small">
                     <strong><i class="bi bi-arrow-left-right text-success me-1"></i>{{ __('messages.handover_method') }}:</strong>
-                    <span class="badge bg-light text-dark border ms-1">{{ __('messages.method_' . $order->handover_method) }}</span>
+                    <span class="badge badge-soft-neutral ms-1">{{ __('messages.method_' . $order->handover_method) }}</span>
                 </p>
 
                 <p class="mb-2 small">
                     <strong><i class="bi bi-geo-alt text-success me-1"></i>{{ __('messages.shipping_address') }}:</strong><br>
                     {{ $addr['recipient_name'] }} ({{ $addr['phone'] }})<br>
-                    {{ $addr['address_line'] }}, {{ $addr['city'] }} {{ $addr['postal_code'] }}
+                    <span class="text-secondary">{{ $addr['address_line'] }}, {{ $addr['city'] }} {{ $addr['postal_code'] }}</span>
                 </p>
 
                 @if($order->buyer_note)
@@ -99,7 +103,7 @@
         </div>
 
         @if(in_array($order->status, ['pending', 'in_progress']))
-            <div class="card shadow-sm mb-3">
+            <div class="card mb-3">
                 <div class="card-body">
                     <form action="{{ route('seller.orders.confirm', $order) }}" method="POST"
                           data-confirm="true"
@@ -112,7 +116,7 @@
                         <div class="input-group input-group-sm">
                             <input type="text" name="seller_note" id="seller_note" value="{{ old('seller_note', $order->seller_note) }}"
                                    class="form-control" placeholder="{{ __('messages.seller_note_placeholder') }}">
-                            <button type="submit" class="btn btn-success fw-semibold px-3">
+                            <button type="submit" class="btn btn-success px-3">
                                 <i class="bi bi-check-lg me-1"></i>{{ __('messages.confirm_process_order') }}
                             </button>
                         </div>
@@ -120,7 +124,7 @@
                 </div>
             </div>
 
-            <div class="card shadow-sm border-danger">
+            <div class="card border-danger">
                 <div class="card-body">
                     <form action="{{ route('seller.orders.cancel', $order) }}" method="POST"
                           data-confirm="true"
@@ -145,26 +149,28 @@
     </div>
 
     <div class="col-md-5">
-        <div class="card shadow-sm mb-3">
+        <div class="card mb-3">
             <div class="card-header bg-white py-3">
-                <strong><i class="bi bi-chat-dots text-success me-2"></i>{{ __('messages.buyer') }}</strong>
+                <strong class="small text-uppercase text-muted" style="letter-spacing: 0.04em;">
+                    <i class="bi bi-chat-dots text-success me-1"></i>{{ __('messages.buyer') }}
+                </strong>
             </div>
             <div class="card-body">
                 <div class="d-flex align-items-center gap-2 mb-3">
-                    <img src="{{ $order->buyer->avatarUrl() }}" alt="{{ $order->buyer->name }}" class="avatar-img" style="width: 38px; height: 38px;">
+                    <img src="{{ $order->buyer->avatarUrl() }}" alt="{{ $order->buyer->name }}" class="avatar-img" style="width: 36px; height: 36px;">
                     <div>
-                        <div class="fw-semibold">{{ '@' . $order->buyer->name }}</div>
+                        <div class="fw-semibold small">{{ '@' . $order->buyer->name }}</div>
                         <small class="text-muted">{{ $order->buyer->phone ?: '-' }}</small>
                     </div>
                 </div>
-                <a href="{{ route('chat.show', ['product' => $order->product_id, 'user' => $order->buyer_id]) }}" class="btn btn-success w-100 rounded-pill mb-2">
-                    <i class="bi bi-chat-dots-fill me-1"></i>{{ __('messages.open_inapp_chat') }}
+                <a href="{{ route('chat.show', ['product' => $order->product_id, 'user' => $order->buyer_id]) }}" class="btn btn-success w-100 mb-2">
+                    <i class="bi bi-chat-dots me-1"></i>{{ __('messages.open_inapp_chat') }}
                 </a>
                 @php
                     $waUrl = $order->buyer->whatsappUrl("Halo @{$order->buyer->name}, terkait proposal Thriftly {$order->order_code} ({$order->product->title}).");
                 @endphp
                 @if($waUrl)
-                    <a href="{{ $waUrl }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-success w-100 rounded-pill">
+                    <a href="{{ $waUrl }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary w-100">
                         <i class="bi bi-whatsapp me-1"></i>{{ __('messages.chat_buyer_wa') }}
                     </a>
                 @endif
@@ -172,9 +178,22 @@
         </div>
 
         <div class="alert alert-light border small mb-0">
-            <strong class="d-block mb-1"><i class="bi bi-shield-exclamation text-warning me-1"></i>{{ __('messages.platform_disclaimer_title') }}</strong>
+            <strong class="d-block mb-1"><i class="bi bi-shield-check text-success me-1"></i>{{ __('messages.platform_disclaimer_title') }}</strong>
             <span class="text-muted">{{ __('messages.platform_disclaimer_body') }}</span>
         </div>
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+const copyBtn = document.getElementById('copyOrderCodeBtn');
+if (copyBtn) {
+    copyBtn.addEventListener('click', () => {
+        navigator.clipboard?.writeText(document.getElementById('orderCodeText').textContent.trim());
+        copyBtn.innerHTML = '<i class="bi bi-check2 text-success"></i>';
+        setTimeout(() => { copyBtn.innerHTML = '<i class="bi bi-clipboard"></i>'; }, 1500);
+    });
+}
+</script>
+@endpush

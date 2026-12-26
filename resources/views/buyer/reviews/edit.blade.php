@@ -5,14 +5,17 @@
 @section('content')
 <div class="row justify-content-center">
     <div class="col-md-6">
-        <div class="card shadow-sm">
+        <a href="{{ route('buyer.reviews.index') }}" class="page-back-link">
+            <i class="bi bi-arrow-left"></i>{{ __('messages.my_reviews') }}
+        </a>
+        <div class="card">
             <div class="card-header bg-white py-3">
-                <h5 class="mb-0 fw-bold"><i class="bi bi-star-fill text-warning me-2"></i>{{ __('messages.edit_review') }}</h5>
+                <h5 class="mb-0 fw-bold"><i class="bi bi-star text-warning me-2"></i>{{ __('messages.edit_review') }}</h5>
             </div>
             <div class="card-body p-4">
-                <div class="d-flex align-items-center gap-3 mb-3 p-3 bg-light rounded-3">
-                    <img src="{{ $review->product->imageUrl() }}" alt="{{ $review->product->title }}" style="width: 56px; height: 56px; object-fit: cover;" class="rounded">
-                    <div class="fw-semibold">{{ $review->product->title }}</div>
+                <div class="d-flex align-items-center gap-3 mb-3 p-3 border rounded" style="background-color: var(--thriftly-surface-subtle);">
+                    <img src="{{ $review->product->imageUrl() }}" alt="{{ $review->product->title }}" style="width: 52px; height: 52px; object-fit: cover;" class="rounded border">
+                    <div class="fw-semibold small">{{ $review->product->title }}</div>
                 </div>
 
                 <form action="{{ route('buyer.reviews.update', $review) }}" method="POST">
@@ -20,8 +23,11 @@
                     @method('PUT')
 
                     <div class="mb-3">
-                        <label class="form-label fw-semibold d-block">{{ __('messages.rating') }}</label>
                         @php $selectedRating = (int) old('rating', $review->rating); @endphp
+                        <div class="d-flex align-items-center justify-content-between mb-1">
+                            <label class="form-label fw-semibold mb-0">{{ __('messages.rating') }}</label>
+                            <span id="ratingValueBadge" class="badge badge-soft-warning">{{ $selectedRating }} / 5</span>
+                        </div>
                         <div class="star-picker d-flex gap-1" id="starPicker">
                             @for($i = 1; $i <= 5; $i++)
                                 <input type="radio" class="btn-check" name="rating" id="star_{{ $i }}" value="{{ $i }}" {{ $selectedRating === $i ? 'checked' : '' }} required>
@@ -41,8 +47,8 @@
                     </div>
 
                     <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-success rounded-pill px-4">{{ __('messages.update') }}</button>
-                        <a href="{{ route('buyer.reviews.index') }}" class="btn btn-outline-secondary rounded-pill px-4">{{ __('messages.cancel') }}</a>
+                        <button type="submit" class="btn btn-success px-4">{{ __('messages.update') }}</button>
+                        <a href="{{ route('buyer.reviews.index') }}" class="btn btn-outline-secondary px-4">{{ __('messages.cancel') }}</a>
                     </div>
                 </form>
             </div>
@@ -53,13 +59,22 @@
 
 @push('scripts')
 <script>
-document.querySelectorAll('#starPicker label').forEach(label => {
+const pickerLabels = document.querySelectorAll('#starPicker label');
+const badge = document.getElementById('ratingValueBadge');
+let currentRating = {{ $selectedRating }};
+
+function paintStars(val) {
+    pickerLabels.forEach(l => l.classList.toggle('active', parseInt(l.dataset.star, 10) <= val));
+    if (badge) badge.textContent = val + ' / 5';
+}
+
+pickerLabels.forEach(label => {
+    label.addEventListener('mouseenter', () => paintStars(parseInt(label.dataset.star, 10)));
     label.addEventListener('click', () => {
-        const val = parseInt(label.dataset.star, 10);
-        document.querySelectorAll('#starPicker label').forEach(l => {
-            l.classList.toggle('active', parseInt(l.dataset.star, 10) <= val);
-        });
+        currentRating = parseInt(label.dataset.star, 10);
+        paintStars(currentRating);
     });
 });
+document.getElementById('starPicker')?.addEventListener('mouseleave', () => paintStars(currentRating));
 </script>
 @endpush
