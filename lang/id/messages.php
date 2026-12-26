@@ -339,4 +339,8 @@ return [
     'admin_stat_in_catalog' => ':count di katalog',
     'admin_stat_bilingual' => 'ID & EN aktif',
     'chat_you_prefix' => 'Anda:',
+    'items_available' => ':count barang tersedia',
+    'landing_eyebrow' => 'Preloved terkurasi',
+    'how_eyebrow' => 'Cara kerja',
+    'grading_eyebrow' => 'Standar kondisi',
 ];

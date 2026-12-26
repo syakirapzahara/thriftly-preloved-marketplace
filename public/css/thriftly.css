@@ -715,3 +715,288 @@ code {
     border-color: var(--thriftly-primary);
     background-color: #f4faf6;
 }
+
+
+/* =====================================================================
+   THEME LAYER — "Curated Thrift Shop"
+   Warm kraft-paper canvas, editorial serif headings, hang-tag grades.
+   Hierarchy rules:
+   1. One solid primary action per screen (navbar "+ Jual" / page CTA).
+   2. Serif = titles, uppercase eyebrow = section context, sans = content.
+   3. Products sit directly on the paper (no boxed cards) so photos lead.
+   ===================================================================== */
+:root {
+    --thriftly-bg: #f4efe6;
+    --thriftly-surface: #fffdf8;
+    --thriftly-surface-subtle: #faf6ee;
+    --thriftly-border: #e7dfd1;
+    --thriftly-border-strong: #d6cbb8;
+    --thriftly-text: #1c1917;
+    --thriftly-secondary: #57534e;
+    --thriftly-muted: #857c72;
+    --thriftly-primary: #1f513b;
+    --thriftly-primary-hover: #173f2e;
+    --thriftly-primary-soft: #e5eee7;
+    --thriftly-accent: #a8502a;
+    --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+}
+
+body {
+    background-color: var(--thriftly-bg);
+    background-image: radial-gradient(rgba(120, 96, 64, 0.04) 1px, transparent 1px);
+    background-size: 4px 4px;
+}
+
+/* Editorial serif for titles only */
+h1, h2, h3, h4,
+.h1, .h2, .h3, .h4,
+.section-title,
+.page-title,
+.hero-headline {
+    font-family: var(--font-display);
+    font-weight: 600 !important;
+    letter-spacing: -0.012em;
+    color: var(--thriftly-text);
+}
+
+.page-title { font-size: 1.6rem; line-height: 1.2; margin-bottom: 0.25rem; }
+.section-title { font-size: 1.22rem; line-height: 1.25; margin-bottom: 0; }
+
+.eyebrow {
+    display: inline-block;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--thriftly-accent);
+    margin-bottom: 0.35rem;
+}
+
+.text-link {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--thriftly-text);
+    text-decoration: none;
+    border-bottom: 1px solid var(--thriftly-border-strong);
+    padding-bottom: 1px;
+}
+
+.text-link:hover {
+    color: var(--thriftly-primary);
+    border-bottom-color: var(--thriftly-primary);
+}
+
+/* Navbar & brand */
+.navbar {
+    background-color: rgba(255, 253, 248, 0.94) !important;
+}
+
+.navbar-brand span:last-child {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.15rem;
+    letter-spacing: -0.01em;
+}
+
+.navbar-brand .brand-mark {
+    background-color: var(--thriftly-primary);
+}
+
+/* Surfaces pick up the warm tone */
+.card,
+.landing-hero,
+.step-band,
+.catalog-header-panel {
+    background-color: var(--thriftly-surface);
+    border-color: var(--thriftly-border);
+}
+
+.table thead th {
+    background-color: var(--thriftly-surface-subtle);
+}
+
+.btn-dark {
+    background-color: var(--thriftly-text);
+    border-color: var(--thriftly-text);
+}
+
+/* Filter toolbar: quiet, one surface, borderless fields */
+.filter-toolbar {
+    background-color: var(--thriftly-surface);
+    border: 1px solid var(--thriftly-border);
+    border-radius: var(--thriftly-radius-lg);
+    padding: 0.45rem;
+    box-shadow: 0 1px 2px rgba(28, 25, 23, 0.03);
+}
+
+.filter-toolbar .form-control,
+.filter-toolbar .form-select,
+.filter-toolbar .input-group-text {
+    border-color: transparent;
+    background-color: var(--thriftly-surface-subtle);
+}
+
+.filter-toolbar .form-control:focus,
+.filter-toolbar .form-select:focus {
+    background-color: #ffffff;
+    border-color: var(--thriftly-primary);
+}
+
+/* Category chips: ghost by default, only the active one is raised */
+.category-pill {
+    border: 1px solid transparent;
+    background-color: transparent;
+    color: var(--thriftly-secondary);
+}
+
+.category-pill:hover {
+    background-color: rgba(28, 25, 23, 0.045);
+    border-color: transparent;
+    color: var(--thriftly-text);
+}
+
+.category-pill.active {
+    background-color: var(--thriftly-surface);
+    border-color: var(--thriftly-border-strong);
+    color: var(--thriftly-text);
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(28, 25, 23, 0.06);
+}
+
+/* Product cards: photo-first, sitting on the paper */
+.product-card {
+    background-color: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none !important;
+    overflow: visible;
+}
+
+.product-card:hover {
+    transform: none;
+    box-shadow: none !important;
+}
+
+.product-card .product-img-wrap {
+    aspect-ratio: 1 / 1;
+    border-radius: var(--thriftly-radius-lg);
+    border: 1px solid var(--thriftly-border);
+    background-color: #ebe4d8;
+}
+
+.product-card:hover .product-img-wrap img {
+    transform: scale(1.04);
+}
+
+.product-card .card-body {
+    padding: 0.6rem 0.15rem 0 !important;
+}
+
+.product-meta {
+    font-size: 0.72rem;
+    color: var(--thriftly-muted);
+}
+
+.product-title {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--thriftly-text);
+    text-decoration: none;
+}
+
+.product-card:hover .product-title {
+    color: var(--thriftly-primary);
+}
+
+.product-price {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--thriftly-text);
+    letter-spacing: -0.01em;
+}
+
+/* Hang-tag grade label */
+.grade-tag {
+    position: absolute;
+    top: 0.55rem;
+    left: 0.55rem;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    background-color: #fffdf8;
+    color: var(--thriftly-text);
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 0.22rem 0.5rem 0.22rem 0.42rem;
+    border-radius: 0.3rem;
+    border: 1px solid rgba(28, 25, 23, 0.08);
+    box-shadow: 0 1px 2px rgba(28, 25, 23, 0.08);
+}
+
+.grade-tag::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: #a8a29e;
+}
+
+.grade-tag.grade-A::before { background-color: #2f7d4f; }
+.grade-tag.grade-B::before { background-color: #3b6fb6; }
+.grade-tag.grade-C::before { background-color: #c27a1a; }
+
+/* Landing */
+.landing-hero {
+    border-radius: 1rem;
+}
+
+.category-card {
+    background-color: var(--thriftly-surface);
+}
+
+/* Closing CTA becomes the one dark, high-contrast band on the page */
+.landing-cta {
+    background-color: var(--thriftly-primary);
+    border: none;
+    border-radius: 1rem;
+}
+
+.landing-cta h2,
+.landing-cta h5 {
+    color: #fffdf8 !important;
+}
+
+.landing-cta p {
+    color: rgba(255, 253, 248, 0.72) !important;
+}
+
+.landing-cta .btn-success {
+    background-color: #fffdf8;
+    border-color: #fffdf8;
+    color: var(--thriftly-primary);
+    font-weight: 600;
+}
+
+.landing-cta .btn-success:hover {
+    background-color: #f1ebe0;
+    border-color: #f1ebe0;
+    color: var(--thriftly-primary-hover);
+}
+
+.landing-cta .btn-outline-dark {
+    color: #fffdf8;
+    border-color: rgba(255, 253, 248, 0.38);
+}
+
+.landing-cta .btn-outline-dark:hover {
+    background-color: rgba(255, 253, 248, 0.1);
+    border-color: #fffdf8;
+    color: #fffdf8;
+}
+
+footer {
+    background-color: var(--thriftly-surface) !important;
+}

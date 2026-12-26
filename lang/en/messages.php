@@ -339,4 +339,8 @@ return [
     'admin_stat_in_catalog' => ':count in catalog',
     'admin_stat_bilingual' => 'ID & EN active',
     'chat_you_prefix' => 'You:',
+    'items_available' => ':count items available',
+    'landing_eyebrow' => 'Curated preloved',
+    'how_eyebrow' => 'How it works',
+    'grading_eyebrow' => 'Condition standard',
 ];
