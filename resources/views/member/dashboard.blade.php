@@ -48,33 +48,33 @@
         <div class="row g-2 border-top pt-2">
             <div class="col-6 col-md-3">
                 <a href="{{ route('seller.products.index') }}" class="kpi-tile">
-                    <div class="small text-muted">{{ __('messages.my_products') }}</div>
+                    <div class="small text-muted d-flex align-items-center gap-1"><i class="bi bi-box-seam"></i><span>{{ __('messages.my_products') }}</span></div>
                     <div class="fs-5 fw-bold mt-1">{{ $stats['my_products'] }}
-                        <span class="fw-normal text-muted" style="font-size: 0.75rem;">({{ $stats['approved_products'] }} {{ __('messages.stat_active_suffix') }})</span>
+                        <span class="fw-normal text-muted" style="font-size: 0.73rem;">({{ $stats['approved_products'] }} {{ __('messages.stat_active_suffix') }})</span>
                     </div>
                 </a>
             </div>
             <div class="col-6 col-md-3">
                 <a href="{{ route('seller.offers.index') }}" class="kpi-tile">
-                    <div class="small text-muted">{{ __('messages.incoming_offers') }}</div>
+                    <div class="small text-muted d-flex align-items-center gap-1"><i class="bi bi-tag"></i><span>{{ __('messages.incoming_offers') }}</span></div>
                     <div class="fs-5 fw-bold mt-1">{{ $stats['incoming_offers'] }}
-                        <span class="fw-normal text-muted" style="font-size: 0.75rem;">{{ __('messages.stat_pending_suffix') }}</span>
+                        <span class="fw-normal text-muted" style="font-size: 0.73rem;">{{ __('messages.stat_pending_suffix') }}</span>
                     </div>
                 </a>
             </div>
             <div class="col-6 col-md-3">
                 <a href="{{ route('buyer.orders.index') }}" class="kpi-tile">
-                    <div class="small text-muted">{{ __('messages.my_orders') }}</div>
+                    <div class="small text-muted d-flex align-items-center gap-1"><i class="bi bi-receipt"></i><span>{{ __('messages.my_orders') }}</span></div>
                     <div class="fs-5 fw-bold mt-1">{{ $stats['my_orders'] }}
-                        <span class="fw-normal text-muted" style="font-size: 0.75rem;">({{ $stats['incoming_orders'] }} {{ __('messages.stat_selling_suffix') }})</span>
+                        <span class="fw-normal text-muted" style="font-size: 0.73rem;">({{ $stats['incoming_orders'] }} {{ __('messages.stat_selling_suffix') }})</span>
                     </div>
                 </a>
             </div>
             <div class="col-6 col-md-3">
                 <a href="{{ route('chat.index') }}" class="kpi-tile">
-                    <div class="small text-muted">{{ __('messages.chat_inbox') }}</div>
+                    <div class="small text-muted d-flex align-items-center gap-1"><i class="bi bi-chat-dots"></i><span>{{ __('messages.chat_inbox') }}</span></div>
                     <div class="fs-5 fw-bold mt-1">{{ $stats['unread_messages'] }}
-                        <span class="fw-normal text-muted" style="font-size: 0.75rem;">{{ __('messages.stat_unread_suffix') }}</span>
+                        <span class="fw-normal text-muted" style="font-size: 0.73rem;">{{ __('messages.stat_unread_suffix') }}</span>
                     </div>
                 </a>
             </div>
@@ -170,19 +170,19 @@
                 <ul class="nav nav-underline-clean" id="memberActivityTab" role="tablist">
                     <li class="nav-item" role="presentation">
                         <button class="nav-link active" id="sell-tab" data-bs-toggle="tab" data-bs-target="#sell-pane" type="button" role="tab">
-                            {{ __('messages.selling_activity') }}
+                            <i class="bi bi-shop me-1"></i>{{ __('messages.selling_activity') }}
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
                         <button class="nav-link" id="buy-tab" data-bs-toggle="tab" data-bs-target="#buy-pane" type="button" role="tab">
-                            {{ __('messages.buying_activity') }}
+                            <i class="bi bi-bag me-1"></i>{{ __('messages.buying_activity') }}
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
                         <button class="nav-link" id="chat-tab" data-bs-toggle="tab" data-bs-target="#chat-pane" type="button" role="tab">
-                            {{ __('messages.chat_inbox') }}
+                            <i class="bi bi-chat-dots me-1"></i>{{ __('messages.chat_inbox') }}
                             @if($stats['unread_messages'] > 0)
-                                <span class="badge badge-soft-danger rounded-pill ms-1">{{ $stats['unread_messages'] }}</span>
+                                <span class="badge badge-soft-danger ms-1">{{ $stats['unread_messages'] }}</span>
                             @endif
                         </button>
                     </li>

@@ -27,51 +27,51 @@
         <div class="collapse navbar-collapse" id="thriftlyNav">
             <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-1">
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('catalog.index', 'products.show') ? 'active' : '' }}" href="{{ route('catalog.index') }}">
-                        {{ __('messages.catalog') }}
+                    <a class="nav-link d-inline-flex align-items-center gap-1 {{ request()->routeIs('catalog.index', 'products.show') ? 'active' : '' }}" href="{{ route('catalog.index') }}">
+                        <i class="bi bi-grid"></i><span>{{ __('messages.catalog') }}</span>
                     </a>
                 </li>
 
                 @auth
                     @if(auth()->user()->isAdmin())
                         <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}">
-                                {{ __('messages.dashboard') }}
+                            <a class="nav-link d-inline-flex align-items-center gap-1 {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}">
+                                <i class="bi bi-speedometer2"></i><span>{{ __('messages.dashboard') }}</span>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.curation.*') ? 'active' : '' }}" href="{{ route('admin.curation.index') }}">
-                                {{ __('messages.curation') }}
+                            <a class="nav-link d-inline-flex align-items-center gap-1 {{ request()->routeIs('admin.curation.*') ? 'active' : '' }}" href="{{ route('admin.curation.index') }}">
+                                <i class="bi bi-patch-check"></i><span>{{ __('messages.curation') }}</span>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.orders.*') ? 'active' : '' }}" href="{{ route('admin.orders.index') }}">
-                                {{ __('messages.orders_monitor') }}
+                            <a class="nav-link d-inline-flex align-items-center gap-1 {{ request()->routeIs('admin.orders.*') ? 'active' : '' }}" href="{{ route('admin.orders.index') }}">
+                                <i class="bi bi-receipt"></i><span>{{ __('messages.orders_monitor') }}</span>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.categories.*') ? 'active' : '' }}" href="{{ route('admin.categories.index') }}">
-                                {{ __('messages.categories') }}
+                            <a class="nav-link d-inline-flex align-items-center gap-1 {{ request()->routeIs('admin.categories.*') ? 'active' : '' }}" href="{{ route('admin.categories.index') }}">
+                                <i class="bi bi-tags"></i><span>{{ __('messages.categories') }}</span>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.reviews.*') ? 'active' : '' }}" href="{{ route('admin.reviews.index') }}">
-                                {{ __('messages.reviews_moderation') }}
+                            <a class="nav-link d-inline-flex align-items-center gap-1 {{ request()->routeIs('admin.reviews.*') ? 'active' : '' }}" href="{{ route('admin.reviews.index') }}">
+                                <i class="bi bi-star"></i><span>{{ __('messages.reviews_moderation') }}</span>
                             </a>
                         </li>
                     @else
                         <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('member.dashboard', 'seller.*', 'buyer.*', 'profile.*') ? 'active' : '' }}" href="{{ route('member.dashboard') }}">
-                                {{ __('messages.dashboard') }}
+                            <a class="nav-link d-inline-flex align-items-center gap-1 {{ request()->routeIs('member.dashboard', 'seller.*', 'buyer.*', 'profile.*') ? 'active' : '' }}" href="{{ route('member.dashboard') }}">
+                                <i class="bi bi-person-circle"></i><span>{{ __('messages.dashboard') }}</span>
                             </a>
                         </li>
 
                         @php $unreadCount = auth()->user()->unreadMessagesCount(); @endphp
                         <li class="nav-item">
                             <a class="nav-link d-inline-flex align-items-center gap-1 {{ request()->routeIs('chat.*') ? 'active' : '' }}" href="{{ route('chat.index') }}">
-                                <span>{{ __('messages.chat_inbox') }}</span>
+                                <i class="bi bi-chat-dots"></i><span>{{ __('messages.chat_inbox') }}</span>
                                 @if($unreadCount > 0)
-                                    <span class="badge badge-soft-danger" style="font-size: 0.7rem;">{{ $unreadCount }}</span>
+                                    <span class="badge badge-soft-danger" style="font-size: 0.68rem;">{{ $unreadCount }}</span>
                                 @endif
                             </a>
                         </li>

@@ -34,6 +34,9 @@
                             <span class="carousel-control-next-icon bg-dark rounded-circle p-2" aria-hidden="true"></span>
                             <span class="visually-hidden">Next</span>
                         </button>
+                        <span class="grade-tag grade-{{ $product->condition_grade }}" style="z-index: 3;">
+                            {{ __('messages.grade_short_' . $product->condition_grade) }}
+                        </span>
                         <span class="badge badge-overlay-dark position-absolute bottom-0 end-0 m-2" style="z-index: 3;">
                             <span id="carouselCounter">1</span> / {{ count($gallery) }}
                         </span>
@@ -47,7 +50,12 @@
                         @endforeach
                     </div>
                 @else
-                    <img src="{{ $gallery[0] }}" alt="{{ $product->title }}" class="product-detail-img border">
+                    <div class="position-relative">
+                        <img src="{{ $gallery[0] }}" alt="{{ $product->title }}" class="product-detail-img border">
+                        <span class="grade-tag grade-{{ $product->condition_grade }}">
+                            {{ __('messages.grade_short_' . $product->condition_grade) }}
+                        </span>
+                    </div>
                 @endif
             </div>
 
@@ -76,19 +84,19 @@
                 {{-- Structured Specification Grid --}}
                 <div class="spec-grid mb-3">
                     <div>
-                        <div class="spec-label">{{ __('messages.brand') }}</div>
+                        <div class="spec-label"><i class="bi bi-tag me-1"></i>{{ __('messages.brand') }}</div>
                         <div class="spec-value">{{ $product->brand }}</div>
                     </div>
                     <div>
-                        <div class="spec-label">{{ __('messages.size') }}</div>
+                        <div class="spec-label"><i class="bi bi-rulers me-1"></i>{{ __('messages.size') }}</div>
                         <div class="spec-value">{{ $product->size }}</div>
                     </div>
                     <div>
-                        <div class="spec-label">{{ __('messages.grade') }}</div>
+                        <div class="spec-label"><i class="bi bi-patch-check me-1"></i>{{ __('messages.grade') }}</div>
                         <div class="spec-value">{{ __('messages.grade_' . $product->condition_grade) }}</div>
                     </div>
                     <div>
-                        <div class="spec-label">{{ __('messages.defect_notes') }}</div>
+                        <div class="spec-label"><i class="bi bi-info-circle me-1"></i>{{ __('messages.defect_notes') }}</div>
                         <div class="small text-secondary">{{ $product->defect_notes ?: __('messages.no_defects') }}</div>
                     </div>
                 </div>
@@ -144,7 +152,7 @@
                                 @else
                                     <div class="d-grid gap-2">
                                         <a href="{{ route('buyer.checkout.show', $product) }}" class="btn btn-success py-2 fw-semibold">
-                                            {{ __('messages.buy_now') }}
+                                            <i class="bi bi-bag-check me-1"></i>{{ __('messages.buy_now') }}
                                         </a>
 
                                         <div class="row g-2">

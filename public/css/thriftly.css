@@ -957,6 +957,34 @@ h1, h2, h3, h4,
     background-color: var(--thriftly-surface);
 }
 
+.category-icon-box {
+    width: 32px;
+    height: 32px;
+    border-radius: 0.45rem;
+    background-color: var(--thriftly-surface-subtle);
+    border: 1px solid var(--thriftly-border);
+    color: var(--thriftly-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    margin-bottom: 0.55rem;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.category-card:hover .category-icon-box {
+    background-color: var(--thriftly-primary);
+    border-color: var(--thriftly-primary);
+    color: #fffdf8;
+}
+
+@media (min-width: 768px) {
+    .step-col-divider {
+        border-left: 1px solid var(--thriftly-border);
+        padding-left: 1.5rem;
+    }
+}
+
 /* Closing CTA becomes the one dark, high-contrast band on the page */
 .landing-cta {
     background-color: var(--thriftly-primary);
