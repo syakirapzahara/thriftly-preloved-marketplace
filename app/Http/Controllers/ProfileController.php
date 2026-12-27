@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Product;
+use App\Models\Review;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -9,6 +12,34 @@ use Illuminate\View\View;
 
 class ProfileController extends Controller
 {
+    public function show(User $user): View
+    {
+        if (! $user->isMember()) {
+            abort(404);
+        }
+
+        $products = Product::with(['category', 'images'])
+            ->withCount('images')
+            ->where('seller_id', $user->id)
+            ->where('status', 'approved')
+            ->latest()
+            ->paginate(8);
+
+        $reviews = Review::with(['buyer', 'product'])
+            ->whereHas('product', fn ($q) => $q->where('seller_id', $user->id))
+            ->latest()
+            ->get();
+
+        $stats = [
+            'active_listings' => Product::where('seller_id', $user->id)->where('status', 'approved')->count(),
+            'sold_count' => Product::where('seller_id', $user->id)->where('status', 'sold')->count(),
+            'avg_rating' => $reviews->count() > 0 ? round((float) $reviews->avg('rating'), 1) : null,
+            'reviews_count' => $reviews->count(),
+        ];
+
+        return view('profile.show', compact('user', 'products', 'reviews', 'stats'));
+    }
+
     public function edit(Request $request): View
     {
         return view('profile.edit', [

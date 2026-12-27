@@ -25,10 +25,11 @@ Route::get('/language/{locale}', function (string $locale) {
     return redirect()->back();
 })->name('lang.switch');
 
-// Public Landing Page & Catalog
+// Public Landing Page, Catalog & Public Member Profiles
 Route::get('/', [CatalogController::class, 'landing'])->name('home');
 Route::get('/catalog', [CatalogController::class, 'index'])->name('catalog.index');
 Route::get('/products/{product}', [CatalogController::class, 'show'])->name('products.show');
+Route::get('/u/{user:name}', [ProfileController::class, 'show'])->name('users.show');
 
 // Guest Auth Routes
 Route::middleware('guest')->group(function () {

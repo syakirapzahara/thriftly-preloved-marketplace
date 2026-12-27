@@ -515,4 +515,43 @@ class ThriftlyWorkflowTest extends TestCase
             ],
         ])->assertSessionHasErrors('images');
     }
+
+    public function test_public_member_profile_nullable_size_formatted_rupiah_and_split_pane_messages(): void
+    {
+        $this->seed();
+
+        $nadia = User::where('email', 'nadia@thriftly.test')->firstOrFail();
+        $budi = User::where('email', 'budi@thriftly.test')->firstOrFail();
+        $electronics = Category::where('slug', 'elektronik')->firstOrFail();
+
+        // 1. Public profile accessible by guest & shows seller listings; admin profile returns 404
+        $this->get('/u/nadia_thrift')
+            ->assertOk()
+            ->assertSee('@nadia_thrift')
+            ->assertSee('Jaket Denim Vintage');
+
+        $this->get('/u/admin_thriftly')->assertNotFound();
+
+        // 2. Electronics product without size/brand and with formatted Rupiah price ("1.250.000") succeeds
+        $this->actingAs($nadia)->post('/sell/products', [
+            'category_id' => $electronics->id,
+            'title' => 'Headphone Sony WH-1000XM4',
+            'brand' => '',
+            'size' => '',
+            'condition_grade' => 'A',
+            'description' => 'Suara jernih, ANC normal, lengkap case.',
+            'price' => '1.250.000',
+        ])->assertRedirect('/sell/products');
+
+        $electronicItem = Product::where('title', 'Headphone Sony WH-1000XM4')->firstOrFail();
+        $this->assertNull($electronicItem->size);
+        $this->assertNull($electronicItem->brand);
+        $this->assertEquals(1250000, $electronicItem->price);
+
+        // 3. Split-pane /messages renders both conversation list and active thread preview
+        $this->actingAs($budi)->get('/messages')
+            ->assertOk()
+            ->assertSee('@nadia_thrift')
+            ->assertSee('Lebar dada sekitar 55 cm');
+    }
 }

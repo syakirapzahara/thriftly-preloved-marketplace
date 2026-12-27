@@ -3,8 +3,8 @@
 @section('title', '@' . auth()->user()->name . ' — ' . __('messages.dashboard'))
 
 @section('content')
-{{-- Clean Profile Cover Card --}}
-<div class="card shadow-sm mb-4 overflow-hidden">
+{{-- Clean Profile Cover Card (No Redundant +Sell Button) --}}
+<div class="card mb-3 overflow-hidden">
     <div class="profile-banner-wrap">
         <img src="{{ auth()->user()->bannerUrl() }}" alt="Header banner">
     </div>
@@ -15,7 +15,7 @@
                 <img src="{{ auth()->user()->avatarUrl() }}" alt="{{ auth()->user()->name }}" class="profile-avatar-lg">
                 <div class="pb-1">
                     <div class="d-flex flex-wrap align-items-center gap-2">
-                        <h5 class="fw-bold mb-0">{{ '@' . auth()->user()->name }}</h5>
+                        <h4 class="fw-bold mb-0">{{ '@' . auth()->user()->name }}</h4>
                         <span class="badge badge-soft-success">{{ __('messages.role_member') }}</span>
                     </div>
                     <div class="small text-muted mt-1">
@@ -31,26 +31,26 @@
             </div>
 
             <div class="d-flex flex-wrap gap-2 pb-1">
+                <a href="{{ route('users.show', auth()->user()->name) }}" class="btn btn-sm btn-outline-secondary px-3">
+                    <i class="bi bi-person me-1"></i>{{ __('messages.view_profile') }}
+                </a>
                 <a href="{{ route('profile.edit') }}" class="btn btn-sm btn-outline-secondary px-3">
                     <i class="bi bi-sliders me-1"></i>{{ __('messages.edit_profile') }}
-                </a>
-                <a href="{{ route('seller.products.create') }}" class="btn btn-sm btn-success px-3">
-                    <i class="bi bi-plus-lg me-1"></i>{{ __('messages.sell_item') }}
                 </a>
             </div>
         </div>
 
         @if(auth()->user()->bio)
-            <p class="small text-muted mb-3">{{ auth()->user()->bio }}</p>
+            <p class="small text-secondary mb-2">{{ auth()->user()->bio }}</p>
         @endif
 
-        {{-- Minimalist 4-Metric Clickable Strip --}}
+        {{-- 4 Clickable KPI Tiles --}}
         <div class="row g-2 border-top pt-2">
             <div class="col-6 col-md-3">
                 <a href="{{ route('seller.products.index') }}" class="kpi-tile">
                     <div class="small text-muted d-flex align-items-center gap-1"><i class="bi bi-box-seam"></i><span>{{ __('messages.my_products') }}</span></div>
                     <div class="fs-5 fw-bold mt-1">{{ $stats['my_products'] }}
-                        <span class="fw-normal text-muted" style="font-size: 0.73rem;">({{ $stats['approved_products'] }} {{ __('messages.stat_active_suffix') }})</span>
+                        <span class="fw-normal text-muted" style="font-size: 0.72rem;">({{ $stats['approved_products'] }} {{ __('messages.stat_active_suffix') }})</span>
                     </div>
                 </a>
             </div>
@@ -58,7 +58,7 @@
                 <a href="{{ route('seller.offers.index') }}" class="kpi-tile">
                     <div class="small text-muted d-flex align-items-center gap-1"><i class="bi bi-tag"></i><span>{{ __('messages.incoming_offers') }}</span></div>
                     <div class="fs-5 fw-bold mt-1">{{ $stats['incoming_offers'] }}
-                        <span class="fw-normal text-muted" style="font-size: 0.73rem;">{{ __('messages.stat_pending_suffix') }}</span>
+                        <span class="fw-normal text-muted" style="font-size: 0.72rem;">{{ __('messages.stat_pending_suffix') }}</span>
                     </div>
                 </a>
             </div>
@@ -66,7 +66,7 @@
                 <a href="{{ route('buyer.orders.index') }}" class="kpi-tile">
                     <div class="small text-muted d-flex align-items-center gap-1"><i class="bi bi-receipt"></i><span>{{ __('messages.my_orders') }}</span></div>
                     <div class="fs-5 fw-bold mt-1">{{ $stats['my_orders'] }}
-                        <span class="fw-normal text-muted" style="font-size: 0.73rem;">({{ $stats['incoming_orders'] }} {{ __('messages.stat_selling_suffix') }})</span>
+                        <span class="fw-normal text-muted" style="font-size: 0.72rem;">({{ $stats['incoming_orders'] }} {{ __('messages.stat_selling_suffix') }})</span>
                     </div>
                 </a>
             </div>
@@ -74,7 +74,7 @@
                 <a href="{{ route('chat.index') }}" class="kpi-tile">
                     <div class="small text-muted d-flex align-items-center gap-1"><i class="bi bi-chat-dots"></i><span>{{ __('messages.chat_inbox') }}</span></div>
                     <div class="fs-5 fw-bold mt-1">{{ $stats['unread_messages'] }}
-                        <span class="fw-normal text-muted" style="font-size: 0.73rem;">{{ __('messages.stat_unread_suffix') }}</span>
+                        <span class="fw-normal text-muted" style="font-size: 0.72rem;">{{ __('messages.stat_unread_suffix') }}</span>
                     </div>
                 </a>
             </div>
@@ -82,122 +82,72 @@
     </div>
 </div>
 
-{{-- Clean Two-Column Workspace (Unified Hub — No Redundant Navbar Dropdowns) --}}
-<div class="row g-4">
-    {{-- Left Minimalist Navigation Hub --}}
-    <div class="col-lg-3">
-        <div class="card shadow-sm dashboard-nav p-2">
-            <div class="nav-section-label">{{ __('messages.sell') }}</div>
-            <div class="list-group list-group-flush mb-2">
-                <a href="{{ route('seller.products.index') }}" class="list-group-item">
-                    <span><i class="bi bi-box-seam me-2 text-muted"></i>{{ __('messages.my_products') }}</span>
-                    <span class="badge badge-soft-neutral rounded-pill">{{ $stats['my_products'] }}</span>
-                </a>
-                <a href="{{ route('seller.offers.index') }}" class="list-group-item">
-                    <span><i class="bi bi-tag me-2 text-muted"></i>{{ __('messages.incoming_offers') }}</span>
-                    @if($stats['incoming_offers'] > 0)
-                        <span class="badge badge-soft-warning rounded-pill">{{ $stats['incoming_offers'] }}</span>
-                    @endif
-                </a>
-                <a href="{{ route('seller.orders.index') }}" class="list-group-item">
-                    <span><i class="bi bi-bag-check me-2 text-muted"></i>{{ __('messages.incoming_orders') }}</span>
-                    @if($stats['pending_sales'] > 0)
-                        <span class="badge badge-soft-success rounded-pill">{{ $stats['pending_sales'] }}</span>
-                    @endif
-                </a>
-            </div>
+{{-- Streamlined Quick-Access Management Bar (Replaces Redundant 9-Item Sidebar) --}}
+<div class="hub-pill-nav mb-4">
+    <a href="{{ route('seller.products.index') }}" class="hub-pill">
+        <i class="bi bi-box-seam text-success"></i>{{ __('messages.my_products') }}
+        <span class="badge badge-soft-neutral">{{ $stats['my_products'] }}</span>
+    </a>
+    <a href="{{ route('seller.offers.index') }}" class="hub-pill">
+        <i class="bi bi-tag text-success"></i>{{ __('messages.incoming_offers') }}
+        @if($stats['incoming_offers'] > 0)
+            <span class="badge badge-soft-warning">{{ $stats['incoming_offers'] }}</span>
+        @endif
+    </a>
+    <a href="{{ route('seller.orders.index') }}" class="hub-pill">
+        <i class="bi bi-bag-check text-success"></i>{{ __('messages.incoming_orders') }}
+        @if($stats['pending_sales'] > 0)
+            <span class="badge badge-soft-success">{{ $stats['pending_sales'] }}</span>
+        @endif
+    </a>
+    <a href="{{ route('buyer.orders.index') }}" class="hub-pill">
+        <i class="bi bi-receipt text-muted"></i>{{ __('messages.my_orders') }}
+    </a>
+    <a href="{{ route('buyer.offers.index') }}" class="hub-pill">
+        <i class="bi bi-cash-coin text-muted"></i>{{ __('messages.my_offers') }}
+    </a>
+    <a href="{{ route('buyer.addresses.index') }}" class="hub-pill">
+        <i class="bi bi-geo-alt text-muted"></i>{{ __('messages.my_addresses') }}
+    </a>
+    <a href="{{ route('buyer.reviews.index') }}" class="hub-pill">
+        <i class="bi bi-star text-muted"></i>{{ __('messages.my_reviews') }}
+    </a>
+</div>
 
-            <div class="nav-section-label border-top pt-3">{{ __('messages.buy') }}</div>
-            <div class="list-group list-group-flush mb-2">
-                <a href="{{ route('buyer.orders.index') }}" class="list-group-item">
-                    <span><i class="bi bi-receipt me-2 text-muted"></i>{{ __('messages.my_orders') }}</span>
+{{-- Clean Unified 2-Tab Activity Workspace --}}
+<div class="card">
+    <div class="card-header bg-white px-4 pt-3 pb-0 border-0">
+        <ul class="nav nav-underline-clean" id="memberActivityTab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="sell-tab" data-bs-toggle="tab" data-bs-target="#sell-pane" type="button" role="tab">
+                    <i class="bi bi-shop me-1"></i>{{ __('messages.selling_activity') }}
+                    @if($stats['incoming_offers'] + $stats['pending_sales'] > 0)
+                        <span class="badge badge-soft-warning ms-1">{{ $stats['incoming_offers'] + $stats['pending_sales'] }}</span>
+                    @endif
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="buy-tab" data-bs-toggle="tab" data-bs-target="#buy-pane" type="button" role="tab">
+                    <i class="bi bi-bag me-1"></i>{{ __('messages.buying_activity') }}
                     @if($stats['active_my_orders'] > 0)
-                        <span class="badge badge-soft-neutral rounded-pill">{{ $stats['active_my_orders'] }}</span>
+                        <span class="badge badge-soft-neutral ms-1">{{ $stats['active_my_orders'] }}</span>
                     @endif
-                </a>
-                <a href="{{ route('buyer.offers.index') }}" class="list-group-item">
-                    <span><i class="bi bi-cash-coin me-2 text-muted"></i>{{ __('messages.my_offers') }}</span>
-                </a>
-                <a href="{{ route('buyer.addresses.index') }}" class="list-group-item">
-                    <span><i class="bi bi-geo-alt me-2 text-muted"></i>{{ __('messages.my_addresses') }}</span>
-                </a>
-                <a href="{{ route('buyer.reviews.index') }}" class="list-group-item">
-                    <span><i class="bi bi-star me-2 text-muted"></i>{{ __('messages.my_reviews') }}</span>
-                </a>
-            </div>
-
-            <div class="nav-section-label border-top pt-3">{{ __('messages.account_section') }}</div>
-            <div class="list-group list-group-flush">
-                <a href="{{ route('chat.index') }}" class="list-group-item">
-                    <span><i class="bi bi-chat-dots me-2 text-muted"></i>{{ __('messages.chat_inbox') }}</span>
-                    @if($stats['unread_messages'] > 0)
-                        <span class="badge badge-soft-danger rounded-pill">{{ $stats['unread_messages'] }}</span>
-                    @endif
-                </a>
-                <a href="{{ route('profile.edit') }}" class="list-group-item">
-                    <span><i class="bi bi-sliders me-2 text-muted"></i>{{ __('messages.edit_profile') }}</span>
-                </a>
-            </div>
-        </div>
+                </button>
+            </li>
+        </ul>
     </div>
 
-    {{-- Right Clean Interactive Overview --}}
-    <div class="col-lg-9">
-        {{-- Subtle Action-Needed Bar --}}
-        @if($stats['unread_messages'] > 0 || $stats['incoming_offers'] > 0 || $stats['pending_sales'] > 0)
-            <div class="bg-white border rounded-3 px-3 py-2 mb-3 d-flex flex-wrap align-items-center gap-2">
-                <span class="small fw-semibold text-muted me-1"><i class="bi bi-dot text-success fs-5 align-middle"></i>{{ __('messages.needs_attention') }}:</span>
-                @if($stats['unread_messages'] > 0)
-                    <a href="{{ route('chat.index') }}" class="badge badge-soft-danger text-decoration-none rounded-pill px-3 py-1">
-                        {{ $stats['unread_messages'] }} {{ __('messages.chat_inbox') }}
-                    </a>
-                @endif
-                @if($stats['incoming_offers'] > 0)
-                    <a href="{{ route('seller.offers.index') }}" class="badge badge-soft-warning text-decoration-none rounded-pill px-3 py-1">
-                        {{ $stats['incoming_offers'] }} {{ __('messages.incoming_offers') }}
-                    </a>
-                @endif
-                @if($stats['pending_sales'] > 0)
-                    <a href="{{ route('seller.orders.index') }}" class="badge badge-soft-success text-decoration-none rounded-pill px-3 py-1">
-                        {{ $stats['pending_sales'] }} {{ __('messages.incoming_orders') }}
-                    </a>
-                @endif
-            </div>
-        @endif
-
-        <div class="card shadow-sm">
-            <div class="card-header bg-white px-4 pt-3 pb-0 border-0">
-                <ul class="nav nav-underline-clean" id="memberActivityTab" role="tablist">
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link active" id="sell-tab" data-bs-toggle="tab" data-bs-target="#sell-pane" type="button" role="tab">
-                            <i class="bi bi-shop me-1"></i>{{ __('messages.selling_activity') }}
-                        </button>
-                    </li>
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link" id="buy-tab" data-bs-toggle="tab" data-bs-target="#buy-pane" type="button" role="tab">
-                            <i class="bi bi-bag me-1"></i>{{ __('messages.buying_activity') }}
-                        </button>
-                    </li>
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link" id="chat-tab" data-bs-toggle="tab" data-bs-target="#chat-pane" type="button" role="tab">
-                            <i class="bi bi-chat-dots me-1"></i>{{ __('messages.chat_inbox') }}
-                            @if($stats['unread_messages'] > 0)
-                                <span class="badge badge-soft-danger ms-1">{{ $stats['unread_messages'] }}</span>
-                            @endif
-                        </button>
-                    </li>
-                </ul>
-            </div>
-
-            <div class="card-body p-4">
-                <div class="tab-content" id="memberActivityContent">
-                    {{-- Selling Pane --}}
-                    <div class="tab-pane fade show active" id="sell-pane" role="tabpanel">
+    <div class="card-body p-4">
+        <div class="tab-content" id="memberActivityContent">
+            {{-- Selling Pane --}}
+            <div class="tab-pane fade show active" id="sell-pane" role="tabpanel">
+                <div class="row g-4">
+                    <div class="col-lg-6">
                         <div class="d-flex justify-content-between align-items-center mb-2">
-                            <h6 class="fw-bold mb-0 small text-uppercase text-muted">{{ __('messages.incoming_offers') }}</h6>
-                            <a href="{{ route('seller.offers.index') }}" class="small text-success text-decoration-none fw-semibold">{{ __('messages.view_detail') }} &rarr;</a>
+                            <span class="spec-label mb-0">{{ __('messages.incoming_offers') }}</span>
+                            <a href="{{ route('seller.offers.index') }}" class="text-link">{{ __('messages.view_detail') }} &rarr;</a>
                         </div>
-                        <div class="list-group list-group-flush border rounded-3 mb-4">
+                        <div class="list-group list-group-flush border rounded">
                             @forelse($recentIncomingOffers as $offer)
                                 <div class="list-group-item py-2 px-3 d-flex justify-content-between align-items-center gap-2">
                                     <div class="overflow-hidden">
@@ -205,7 +155,8 @@
                                             {{ $offer->product->title }}
                                         </a>
                                         <div class="small text-muted">
-                                            {{ '@' . $offer->buyer->name }} &middot; <strong class="text-success">{{ $offer->formattedPrice() }}</strong>
+                                            <a href="{{ route('users.show', $offer->buyer->name) }}" class="text-muted text-decoration-none">{{ '@' . $offer->buyer->name }}</a>
+                                            &middot; <strong class="text-success">{{ $offer->formattedPrice() }}</strong>
                                         </div>
                                     </div>
                                     <div class="flex-shrink-0 d-flex align-items-center gap-1">
@@ -217,7 +168,7 @@
                                                   data-confirm-btn="{{ __('messages.accept_offer') }}"
                                                   data-confirm-variant="success">
                                                 @csrf
-                                                <button type="submit" class="btn btn-sm btn-success rounded-pill px-2" title="{{ __('messages.accept_offer') }}">
+                                                <button type="submit" class="btn btn-sm btn-success px-2" title="{{ __('messages.accept_offer') }}">
                                                     <i class="bi bi-check-lg"></i>
                                                 </button>
                                             </form>
@@ -228,7 +179,7 @@
                                                   data-confirm-btn="{{ __('messages.reject_offer') }}"
                                                   data-confirm-variant="danger">
                                                 @csrf
-                                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-2" title="{{ __('messages.reject_offer') }}">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger px-2" title="{{ __('messages.reject_offer') }}">
                                                     <i class="bi bi-x-lg"></i>
                                                 </button>
                                             </form>
@@ -238,15 +189,17 @@
                                     </div>
                                 </div>
                             @empty
-                                <div class="text-center text-muted py-3 small">{{ __('messages.no_data') }}</div>
+                                <div class="text-center text-muted py-4 small">{{ __('messages.no_data') }}</div>
                             @endforelse
                         </div>
+                    </div>
 
+                    <div class="col-lg-6">
                         <div class="d-flex justify-content-between align-items-center mb-2">
-                            <h6 class="fw-bold mb-0 small text-uppercase text-muted">{{ __('messages.incoming_orders') }}</h6>
-                            <a href="{{ route('seller.orders.index') }}" class="small text-success text-decoration-none fw-semibold">{{ __('messages.view_detail') }} &rarr;</a>
+                            <span class="spec-label mb-0">{{ __('messages.incoming_orders') }}</span>
+                            <a href="{{ route('seller.orders.index') }}" class="text-link">{{ __('messages.view_detail') }} &rarr;</a>
                         </div>
-                        <div class="list-group list-group-flush border rounded-3">
+                        <div class="list-group list-group-flush border rounded">
                             @forelse($recentSales as $order)
                                 <div class="list-group-item py-2 px-3 d-flex justify-content-between align-items-center gap-2">
                                     <a href="{{ route('seller.orders.show', $order) }}" class="overflow-hidden text-decoration-none text-dark flex-grow-1">
@@ -258,24 +211,28 @@
                                     <div class="flex-shrink-0 d-flex align-items-center gap-1">
                                         <span class="badge {{ $order->statusBadgeClass() }}">{{ __('messages.order_status_' . $order->status) }}</span>
                                         <a href="{{ route('chat.show', ['product' => $order->product_id, 'user' => $order->buyer_id]) }}"
-                                           class="btn btn-sm btn-outline-secondary rounded-pill px-2" title="{{ __('messages.open_inapp_chat') }}">
+                                           class="btn btn-sm btn-outline-secondary px-2" title="{{ __('messages.open_inapp_chat') }}">
                                             <i class="bi bi-chat-dots"></i>
                                         </a>
                                     </div>
                                 </div>
                             @empty
-                                <div class="text-center text-muted py-3 small">{{ __('messages.no_data') }}</div>
+                                <div class="text-center text-muted py-4 small">{{ __('messages.no_data') }}</div>
                             @endforelse
                         </div>
                     </div>
+                </div>
+            </div>
 
-                    {{-- Buying Pane --}}
-                    <div class="tab-pane fade" id="buy-pane" role="tabpanel">
+            {{-- Buying Pane --}}
+            <div class="tab-pane fade" id="buy-pane" role="tabpanel">
+                <div class="row g-4">
+                    <div class="col-lg-6">
                         <div class="d-flex justify-content-between align-items-center mb-2">
-                            <h6 class="fw-bold mb-0 small text-uppercase text-muted">{{ __('messages.my_orders') }}</h6>
-                            <a href="{{ route('buyer.orders.index') }}" class="small text-success text-decoration-none fw-semibold">{{ __('messages.view_detail') }} &rarr;</a>
+                            <span class="spec-label mb-0">{{ __('messages.my_orders') }}</span>
+                            <a href="{{ route('buyer.orders.index') }}" class="text-link">{{ __('messages.view_detail') }} &rarr;</a>
                         </div>
-                        <div class="list-group list-group-flush border rounded-3 mb-4">
+                        <div class="list-group list-group-flush border rounded">
                             @forelse($recentOrders as $order)
                                 <a href="{{ route('buyer.orders.show', $order) }}" class="list-group-item list-group-item-action py-2 px-3 d-flex justify-content-between align-items-center gap-2">
                                     <div class="overflow-hidden">
@@ -290,15 +247,17 @@
                                     </div>
                                 </a>
                             @empty
-                                <div class="text-center text-muted py-3 small">{{ __('messages.no_data') }}</div>
+                                <div class="text-center text-muted py-4 small">{{ __('messages.no_data') }}</div>
                             @endforelse
                         </div>
+                    </div>
 
+                    <div class="col-lg-6">
                         <div class="d-flex justify-content-between align-items-center mb-2">
-                            <h6 class="fw-bold mb-0 small text-uppercase text-muted">{{ __('messages.my_offers') }}</h6>
-                            <a href="{{ route('buyer.offers.index') }}" class="small text-success text-decoration-none fw-semibold">{{ __('messages.view_detail') }} &rarr;</a>
+                            <span class="spec-label mb-0">{{ __('messages.my_offers') }}</span>
+                            <a href="{{ route('buyer.offers.index') }}" class="text-link">{{ __('messages.view_detail') }} &rarr;</a>
                         </div>
-                        <div class="list-group list-group-flush border rounded-3">
+                        <div class="list-group list-group-flush border rounded">
                             @forelse($recentMyOffers as $offer)
                                 <div class="list-group-item py-2 px-3 d-flex justify-content-between align-items-center gap-2">
                                     <div class="overflow-hidden">
@@ -309,7 +268,7 @@
                                     </div>
                                     <div class="flex-shrink-0">
                                         @if($offer->status === 'accepted' && ! $offer->order && $offer->product->status === 'approved')
-                                            <a href="{{ route('buyer.checkout.show', ['product' => $offer->product_id, 'offer_id' => $offer->id]) }}" class="btn btn-sm btn-success rounded-pill">
+                                            <a href="{{ route('buyer.checkout.show', ['product' => $offer->product_id, 'offer_id' => $offer->id]) }}" class="btn btn-sm btn-success">
                                                 {{ __('messages.buy_now') }}
                                             </a>
                                         @else
@@ -318,38 +277,7 @@
                                     </div>
                                 </div>
                             @empty
-                                <div class="text-center text-muted py-3 small">{{ __('messages.no_data') }}</div>
-                            @endforelse
-                        </div>
-                    </div>
-
-                    {{-- Messages Pane --}}
-                    <div class="tab-pane fade" id="chat-pane" role="tabpanel">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <h6 class="fw-bold mb-0 small text-uppercase text-muted">{{ __('messages.chat_inbox') }}</h6>
-                            <a href="{{ route('chat.index') }}" class="small text-success text-decoration-none fw-semibold">{{ __('messages.view_detail') }} &rarr;</a>
-                        </div>
-                        <div class="list-group list-group-flush border rounded-3">
-                            @forelse($recentConversations as $conv)
-                                <a href="{{ route('chat.show', ['product' => $conv->product->id, 'user' => $conv->other_user->id]) }}"
-                                   class="list-group-item list-group-item-action py-2 px-3 d-flex align-items-center gap-3">
-                                    <img src="{{ $conv->product->imageUrl() }}" alt="{{ $conv->product->title }}"
-                                         style="width: 44px; height: 44px; object-fit: cover;" class="rounded border flex-shrink-0">
-                                    <div class="flex-grow-1 overflow-hidden">
-                                        <div class="d-flex justify-content-between align-items-center">
-                                            <span class="fw-semibold text-dark small">{{ '@' . $conv->other_user->name }} <span class="text-muted fw-normal">&middot; {{ $conv->product->title }}</span></span>
-                                            <small class="text-muted">{{ $conv->latest_message->created_at->diffForHumans() }}</small>
-                                        </div>
-                                        <div class="small text-muted text-truncate">{{ $conv->latest_message->body }}</div>
-                                    </div>
-                                    @if($conv->unread_count > 0)
-                                        <span class="badge badge-soft-danger rounded-pill">{{ $conv->unread_count }}</span>
-                                    @else
-                                        <i class="bi bi-chevron-right text-muted small"></i>
-                                    @endif
-                                </a>
-                            @empty
-                                <div class="text-center text-muted py-4 small">{{ __('messages.no_messages_yet') }}</div>
+                                <div class="text-center text-muted py-4 small">{{ __('messages.no_data') }}</div>
                             @endforelse
                         </div>
                     </div>

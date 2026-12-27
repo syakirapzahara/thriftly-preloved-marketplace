@@ -16,9 +16,37 @@ class ChatController extends Controller
 
     public function index(Request $request): View
     {
-        $conversations = $this->chatService->recentConversations($request->user(), 50);
+        $me = $request->user();
+        $conversations = $this->chatService->recentConversations($me, 50);
 
-        return view('chat.index', compact('conversations'));
+        $activeProduct = null;
+        $activeOtherUser = null;
+        $messages = collect();
+
+        if ($conversations->isNotEmpty()) {
+            $first = $conversations->first();
+            $activeProduct = $first->product;
+            $activeOtherUser = $first->other_user;
+
+            ChatMessage::where('product_id', $activeProduct->id)
+                ->where('sender_id', $activeOtherUser->id)
+                ->where('receiver_id', $me->id)
+                ->whereNull('read_at')
+                ->update(['read_at' => now()]);
+
+            $me->forgetUnreadMessagesCache();
+            $first->unread_count = 0;
+
+            $messages = $this->fetchThreadMessages($me, $activeProduct, $activeOtherUser);
+            $activeProduct->loadMissing(['seller', 'category', 'images']);
+        }
+
+        return view('chat.index', [
+            'conversations' => $conversations,
+            'product' => $activeProduct,
+            'otherUser' => $activeOtherUser,
+            'messages' => $messages,
+        ]);
     }
 
     public function show(Request $request, Product $product, User $user): View
@@ -34,21 +62,12 @@ class ChatController extends Controller
 
         $me->forgetUnreadMessagesCache();
 
-        $messages = ChatMessage::with('sender')
-            ->where('product_id', $product->id)
-            ->where(function ($q) use ($me, $user) {
-                $q->where(function ($q1) use ($me, $user) {
-                    $q1->where('sender_id', $me->id)->where('receiver_id', $user->id);
-                })->orWhere(function ($q2) use ($me, $user) {
-                    $q2->where('sender_id', $user->id)->where('receiver_id', $me->id);
-                });
-            })
-            ->orderBy('created_at')
-            ->get();
-
+        $conversations = $this->chatService->recentConversations($me, 50);
+        $messages = $this->fetchThreadMessages($me, $product, $user);
         $product->load(['seller', 'category', 'images']);
 
-        return view('chat.show', [
+        return view('chat.index', [
+            'conversations' => $conversations,
             'product' => $product,
             'otherUser' => $user,
             'messages' => $messages,
@@ -74,6 +93,21 @@ class ChatController extends Controller
         return redirect()->route('chat.show', ['product' => $product->id, 'user' => $user->id]);
     }
 
+    protected function fetchThreadMessages(User $me, Product $product, User $otherUser)
+    {
+        return ChatMessage::with('sender')
+            ->where('product_id', $product->id)
+            ->where(function ($q) use ($me, $otherUser) {
+                $q->where(function ($q1) use ($me, $otherUser) {
+                    $q1->where('sender_id', $me->id)->where('receiver_id', $otherUser->id);
+                })->orWhere(function ($q2) use ($me, $otherUser) {
+                    $q2->where('sender_id', $otherUser->id)->where('receiver_id', $me->id);
+                });
+            })
+            ->orderBy('created_at')
+            ->get();
+    }
+
     protected function authorizeConversation(User $me, Product $product, User $otherUser, bool $forSending): void
     {
         if ($me->id === $otherUser->id || ! $otherUser->isMember()) {
@@ -84,7 +118,6 @@ class ChatController extends Controller
             abort(403, __('messages.unauthorized_action'));
         }
 
-        // Prevent accessing or starting chat on unapproved/rejected products (unless viewing an existing prior thread)
         if (! in_array($product->status, ['approved', 'reserved', 'sold'], true)) {
             $hasExistingThread = ChatMessage::where('product_id', $product->id)
                 ->where(function ($q) use ($me, $otherUser) {

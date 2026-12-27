@@ -80,6 +80,18 @@ class Product extends Model
         return 'Rp ' . number_format($this->price, 0, ',', '.');
     }
 
+    public function metaLine(): string
+    {
+        $parts = array_filter([
+            $this->brand ?: null,
+            $this->size ?: null,
+        ]);
+
+        return ! empty($parts)
+            ? implode(' · ', $parts)
+            : ($this->category?->localized_name ?? 'Preloved');
+    }
+
     public function imageUrl(): string
     {
         if ($this->image) {

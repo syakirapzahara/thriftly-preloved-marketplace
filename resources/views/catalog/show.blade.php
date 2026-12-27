@@ -57,6 +57,16 @@
                         </span>
                     </div>
                 @endif
+
+                {{-- Balanced Direct-Deal Reassurance Box under Gallery --}}
+                <div class="p-3 rounded border mt-3 small" style="background-color: var(--thriftly-surface-subtle);">
+                    <div class="fw-semibold text-dark mb-1">
+                        <i class="bi bi-shield-check text-success me-1"></i>{{ __('messages.platform_disclaimer_title') }}
+                    </div>
+                    <div class="text-muted" style="font-size: 0.77rem; line-height: 1.45;">
+                        {{ __('messages.buyer_protection_note') }}
+                    </div>
+                </div>
             </div>
 
             {{-- Right: Product Details & Action Stack --}}
@@ -85,12 +95,14 @@
                 <div class="spec-grid mb-3">
                     <div>
                         <div class="spec-label"><i class="bi bi-tag me-1"></i>{{ __('messages.brand') }}</div>
-                        <div class="spec-value">{{ $product->brand }}</div>
+                        <div class="spec-value">{{ $product->brand ?: __('messages.no_brand_fallback') }}</div>
                     </div>
-                    <div>
-                        <div class="spec-label"><i class="bi bi-rulers me-1"></i>{{ __('messages.size') }}</div>
-                        <div class="spec-value">{{ $product->size }}</div>
-                    </div>
+                    @if($product->size)
+                        <div>
+                            <div class="spec-label"><i class="bi bi-rulers me-1"></i>{{ __('messages.size') }}</div>
+                            <div class="spec-value">{{ $product->size }}</div>
+                        </div>
+                    @endif
                     <div>
                         <div class="spec-label"><i class="bi bi-patch-check me-1"></i>{{ __('messages.grade') }}</div>
                         <div class="spec-value">{{ __('messages.grade_' . $product->condition_grade) }}</div>
@@ -107,10 +119,12 @@
                     <p class="small text-secondary mb-0" style="white-space: pre-line;">{{ $product->description }}</p>
                 </div>
 
-                {{-- Seller Strip --}}
-                <div class="d-flex align-items-center justify-content-between gap-2 p-3 border rounded mb-4" style="background-color: var(--thriftly-surface-subtle);">
+                {{-- Clickable Seller Profile Card --}}
+                <a href="{{ route('users.show', $product->seller->name) }}"
+                   class="d-flex align-items-center justify-content-between gap-2 p-3 border rounded mb-4 text-decoration-none text-dark"
+                   style="background-color: var(--thriftly-surface-subtle);">
                     <div class="d-flex align-items-center gap-2">
-                        <img src="{{ $product->seller->avatarUrl() }}" alt="{{ $product->seller->name }}" class="avatar-img" style="width: 36px; height: 36px;">
+                        <img src="{{ $product->seller->avatarUrl() }}" alt="{{ $product->seller->name }}" class="avatar-img" style="width: 38px; height: 38px;">
                         <div class="small">
                             <div class="fw-semibold text-dark">{{ '@' . $product->seller->name }}</div>
                             <div class="text-muted">
@@ -123,7 +137,10 @@
                             </div>
                         </div>
                     </div>
-                </div>
+                    <span class="small fw-semibold text-success flex-shrink-0">
+                        {{ __('messages.view_profile') }} <i class="bi bi-chevron-right"></i>
+                    </span>
+                </a>
 
                 {{-- Clear Action Stack --}}
                 <div class="mt-auto">

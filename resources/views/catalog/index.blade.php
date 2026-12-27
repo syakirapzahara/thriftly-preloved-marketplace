@@ -105,7 +105,7 @@
 
                 <div class="card-body d-flex flex-column">
                     <div class="product-meta text-truncate mb-1">
-                        {{ $product->brand }} &middot; {{ $product->size }}
+                        {{ $product->metaLine() }}
                     </div>
                     <a href="{{ route('products.show', $product) }}" class="product-title stretched-link mb-1" title="{{ $product->title }}">
                         {{ $product->title }}

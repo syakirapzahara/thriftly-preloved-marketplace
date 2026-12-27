@@ -35,11 +35,17 @@ class ProductController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        if ($request->filled('price')) {
+            $request->merge([
+                'price' => preg_replace('/[^0-9]/', '', (string) $request->input('price')),
+            ]);
+        }
+
         $validated = $request->validate([
             'category_id' => ['required', 'exists:categories,id'],
             'title' => ['required', 'string', 'max:150'],
-            'brand' => ['required', 'string', 'max:80'],
-            'size' => ['required', 'string', 'max:50'],
+            'brand' => ['nullable', 'string', 'max:80'],
+            'size' => ['nullable', 'string', 'max:50'],
             'condition_grade' => ['required', 'in:A,B,C'],
             'defect_notes' => ['nullable', 'required_if:condition_grade,C', 'string', 'max:500'],
             'description' => ['required', 'string', 'max:2000'],
@@ -78,8 +84,8 @@ class ProductController extends Controller
                 $product = $request->user()->products()->create([
                     'category_id' => $validated['category_id'],
                     'title' => $validated['title'],
-                    'brand' => $validated['brand'],
-                    'size' => $validated['size'],
+                    'brand' => ! empty($validated['brand']) ? trim($validated['brand']) : null,
+                    'size' => ! empty($validated['size']) ? trim($validated['size']) : null,
                     'condition_grade' => $validated['condition_grade'],
                     'defect_notes' => $validated['defect_notes'] ?? null,
                     'description' => $validated['description'],
@@ -131,11 +137,17 @@ class ProductController extends Controller
                 ->with('error', __('messages.product_locked'));
         }
 
+        if ($request->filled('price')) {
+            $request->merge([
+                'price' => preg_replace('/[^0-9]/', '', (string) $request->input('price')),
+            ]);
+        }
+
         $validated = $request->validate([
             'category_id' => ['required', 'exists:categories,id'],
             'title' => ['required', 'string', 'max:150'],
-            'brand' => ['required', 'string', 'max:80'],
-            'size' => ['required', 'string', 'max:50'],
+            'brand' => ['nullable', 'string', 'max:80'],
+            'size' => ['nullable', 'string', 'max:50'],
             'condition_grade' => ['required', 'in:A,B,C'],
             'defect_notes' => ['nullable', 'required_if:condition_grade,C', 'string', 'max:500'],
             'description' => ['required', 'string', 'max:2000'],
@@ -239,10 +251,13 @@ class ProductController extends Controller
                 $firstImage = $lockedProduct->images()->orderBy('sort_order')->orderBy('id')->first();
                 $imagePath = $firstImage ? $firstImage->path : null;
 
+                $normalizedBrand = ! empty($validated['brand']) ? trim($validated['brand']) : null;
+                $normalizedSize = ! empty($validated['size']) ? trim($validated['size']) : null;
+
                 $curatedFieldsChanged = $imageChanged
                     || $lockedProduct->title !== $validated['title']
-                    || $lockedProduct->brand !== $validated['brand']
-                    || $lockedProduct->size !== $validated['size']
+                    || ($lockedProduct->brand ?? '') !== ($normalizedBrand ?? '')
+                    || ($lockedProduct->size ?? '') !== ($normalizedSize ?? '')
                     || $lockedProduct->condition_grade !== $validated['condition_grade']
                     || ($lockedProduct->defect_notes ?? '') !== ($validated['defect_notes'] ?? '')
                     || $lockedProduct->description !== $validated['description'];
@@ -257,8 +272,8 @@ class ProductController extends Controller
                 $lockedProduct->update([
                     'category_id' => $validated['category_id'],
                     'title' => $validated['title'],
-                    'brand' => $validated['brand'],
-                    'size' => $validated['size'],
+                    'brand' => $normalizedBrand,
+                    'size' => $normalizedSize,
                     'condition_grade' => $validated['condition_grade'],
                     'defect_notes' => $validated['defect_notes'] ?? null,
                     'description' => $validated['description'],
